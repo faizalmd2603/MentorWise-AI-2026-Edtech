@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
+import { getRequest, getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { trackedApiFetch } from "./api-usage.server";
 
@@ -146,11 +146,11 @@ function teamEmailHtml(payload: z.infer<typeof ContactInput>, aiAnswer: string |
 // Per-IP rate limit: max 5 contact submissions per hour
 async function enforceContactRateLimit(): Promise<void> {
   const req = getRequest();
-  const ip =
-    req?.headers.get("cf-connecting-ip") ??
-    req?.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    req?.headers.get("x-real-ip") ??
-    "unknown";
+  // Only addresses set by the hosting edge are trusted. Headers a visitor can
+  // write themselves (x-forwarded-for, x-real-ip) are never used as the key,
+  // so nobody can spend another visitor's allowance or dodge their own.
+  const trustedIp = req?.headers.get("cf-connecting-ip")?.trim() || getRequestIP() || null;
+  const ip = trustedIp ?? "unknown";
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: row } = await supabaseAdmin
     .from("contact_rate_limit")
@@ -159,7 +159,8 @@ async function enforceContactRateLimit(): Promise<void> {
     .maybeSingle();
   const now = new Date();
   const WINDOW_MS = 60 * 60 * 1000;
-  const LIMIT = 5;
+  // Requests without a trusted address share one wider bucket.
+  const LIMIT = trustedIp ? 5 : 30;
   if (row) {
     const started = new Date(row.window_start).getTime();
     if (now.getTime() - started < WINDOW_MS) {

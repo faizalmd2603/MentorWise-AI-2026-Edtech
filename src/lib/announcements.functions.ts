@@ -2,11 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { sanitizeAnnouncementHtml, htmlToPlainText } from "./sanitize";
-
-const ADMIN_EMAILS = new Set([
-  "mentorwiseaiedtech@gmail.com",
-  "saifahmedmentorwise@gmail.com",
-]);
+import { assertCurrentAdmin, isCurrentAdmin } from "./admin-role.server";
+import { announcementImagePaths } from "./announcement-images";
 
 export const listAnnouncements = createServerFn({ method: "GET" }).handler(
   async () => {
@@ -14,6 +11,8 @@ export const listAnnouncements = createServerFn({ method: "GET" }).handler(
     const { data, error } = await supabaseAdmin
       .from("announcements")
       .select("id, title, body, body_html, author_name, created_at")
+      // Same rule as the database policy: only already-published rows are public.
+      .lte("created_at", new Date().toISOString())
       .order("created_at", { ascending: false })
       .limit(50);
     if (error) throw new Error("Could not load announcements");
@@ -32,10 +31,8 @@ export const createAnnouncement = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    await assertCurrentAdmin(context.supabase, context.userId);
     const email = context.claims.email?.toLowerCase();
-    if (!email || !ADMIN_EMAILS.has(email)) {
-      throw new Error("Forbidden: admin only");
-    }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -106,14 +103,37 @@ export const deleteAnnouncement = createServerFn({ method: "POST" })
     z.object({ id: z.string().uuid() }).parse(d),
   )
   .handler(async ({ data, context }) => {
-    const email = context.claims.email?.toLowerCase();
-    if (!email || !ADMIN_EMAILS.has(email)) throw new Error("Forbidden");
+    await assertCurrentAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: existing } = await supabaseAdmin
+      .from("announcements")
+      .select("body_html")
+      .eq("id", data.id)
+      .maybeSingle();
     const { error } = await supabaseAdmin
       .from("announcements")
       .delete()
       .eq("id", data.id);
     if (error) throw new Error("Could not delete");
+
+    // Remove the announcement's stored images too, so links that were already
+    // shared stop working once the announcement is gone. Images still used by
+    // another announcement are kept.
+    const paths = announcementImagePaths(existing?.body_html);
+    if (paths.length) {
+      const { data: rest } = await supabaseAdmin
+        .from("announcements")
+        .select("body_html")
+        .like("body_html", "%announcement-images%");
+      const stillUsed = new Set((rest ?? []).flatMap((r) => announcementImagePaths(r.body_html)));
+      const removable = paths.filter((p) => !stillUsed.has(p));
+      if (removable.length) {
+        const { error: rmErr } = await supabaseAdmin.storage
+          .from("announcement-images")
+          .remove(removable);
+        if (rmErr) console.error("Could not remove announcement images", rmErr.message);
+      }
+    }
     return { ok: true };
   });
 
@@ -124,6 +144,6 @@ export const getMe = createServerFn({ method: "GET" })
     return {
       userId: context.userId,
       email,
-      isAdmin: !!email && ADMIN_EMAILS.has(email),
+      isAdmin: await isCurrentAdmin(context.supabase, context.userId),
     };
   });

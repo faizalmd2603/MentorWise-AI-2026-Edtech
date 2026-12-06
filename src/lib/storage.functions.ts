@@ -1,11 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-
-const ADMIN_EMAILS = new Set([
-  "mentorwiseaiedtech@gmail.com",
-  "saifahmedmentorwise@gmail.com",
-]);
+import { assertCurrentAdmin } from "./admin-role.server";
 
 // Admin-only: upload an image (base64 data URL) to the private bucket and
 // return a long-lived signed URL the public feed can render.
@@ -26,10 +22,7 @@ export const uploadAnnouncementImage = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    const email = context.claims.email?.toLowerCase();
-    if (!email || !ADMIN_EMAILS.has(email)) {
-      throw new Error("Forbidden: admin only");
-    }
+    await assertCurrentAdmin(context.supabase, context.userId);
 
     const match = data.dataUrl.match(/^data:(image\/[a-z]+);base64,(.+)$/i);
     if (!match) throw new Error("Invalid image data");
@@ -47,8 +40,8 @@ export const uploadAnnouncementImage = createServerFn({ method: "POST" })
       .upload(path, buffer, { contentType: mime, upsert: false });
     if (upErr) throw new Error(`Upload failed: ${upErr.message}`);
 
-    // 10-year signed URL — bucket is private, but the URL is shareable in the
-    // public feed and embedded emails.
+    // Long-lived signed URL for the public feed and emails. The stored image is
+    // removed when its announcement is deleted, which ends access to this link.
     const { data: signed, error: signErr } = await supabaseAdmin.storage
       .from("announcement-images")
       .createSignedUrl(path, 60 * 60 * 24 * 365 * 10);

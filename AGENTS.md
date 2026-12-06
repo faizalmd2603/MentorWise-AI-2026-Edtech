@@ -13,3 +13,8 @@
 - Resume text is rendered through shared paragraph/bullet parsing in src/lib/resume-format.ts, because collapsing newlines merged summaries into one paragraph.
 - Lovable email callbacks under /lovable/* bypass app-level redirects and authenticate within their handlers, because scheduled delivery and email previews must remain reachable without a browser session.
 - Homepage award presentations use a standalone gallery with CDN asset pointers; preserve supplied winner artwork and label personalized trophy edits as illustrations so altered imagery is not presented as documentary evidence.
+- Admin-only server actions authorize through the caller's current role row (src/lib/admin-role.server.ts), never an email allow-list, and has_role answers only for the caller's own id, because removing a role must revoke access immediately and roles must not be probeable.
+- Email sign-in codes are bound to a secret returned to the requesting browser and verification looks rows up by it, because strangers must not be able to spend another person's attempts.
+- Deleting an announcement also removes its stored images that no other announcement uses, because long-lived image links must stop working with the post.
+- Earlier-chat memory reaches the model as a labelled data message, never inside the system prompt, because it is user-written text.
+- Rate-limit keys come only from the hosting edge address, never client-writable forwarding headers; admin invitations are deduplicated and capped per day.

@@ -55,6 +55,7 @@ function AuthPage() {
   // otp fallback
   const [otpStep, setOtpStep] = useState<"email" | "code">("email");
   const [otp, setOtp] = useState("");
+  const [otpChallenge, setOtpChallenge] = useState("");
 
   useEffect(() => {
     if (auth.isReady && auth.user) navigate({ to: "/account", replace: true });
@@ -149,7 +150,8 @@ function AuthPage() {
     reset();
     setLoading(true);
     try {
-      await requestOtp({ data: { email: email.trim().toLowerCase() } });
+      const sent = await requestOtp({ data: { email: email.trim().toLowerCase() } });
+      setOtpChallenge(sent.challenge);
       setOtpStep("code");
       setInfo("We emailed you a 6-digit code. It expires in 10 minutes.");
     } catch (err) {
@@ -165,7 +167,7 @@ function AuthPage() {
     setLoading(true);
     try {
       const res = await verifyOtp({
-        data: { email: email.trim().toLowerCase(), otp: otp.trim() },
+        data: { email: email.trim().toLowerCase(), otp: otp.trim(), challenge: otpChallenge },
       });
       const { error: vErr } = await supabase.auth.verifyOtp({
         token_hash: res.token_hash,

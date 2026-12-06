@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createHash, randomInt, timingSafeEqual } from "crypto";
+import { createHash, randomBytes, randomInt, timingSafeEqual } from "crypto";
 
 const EmailSchema = z
   .string()
@@ -12,6 +12,10 @@ const EmailSchema = z
 function hashOtp(email: string, otp: string): string {
   // Salt with email so OTPs aren't interchangeable across accounts
   return createHash("sha256").update(`${email}:${otp}`).digest("hex");
+}
+
+function hashChallenge(challenge: string): string {
+  return createHash("sha256").update(`otp-challenge:${challenge}`).digest("hex");
 }
 
 export const requestEmailOtp = createServerFn({ method: "POST" })
@@ -36,11 +40,15 @@ export const requestEmailOtp = createServerFn({ method: "POST" })
     const otp = String(randomInt(0, 1_000_000)).padStart(6, "0");
     const otp_hash = hashOtp(data.email, otp);
     const expires_at = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+    // Secret handed only to the browser that asked for the code. Verification
+    // needs it, so nobody else can try (or use up attempts on) this code.
+    const challenge = randomBytes(32).toString("hex");
 
     const { error: insErr } = await supabaseAdmin.from("email_otps").insert({
       email: data.email,
       otp_hash,
       expires_at,
+      challenge_hash: hashChallenge(challenge),
     });
     if (insErr) throw new Error("Could not create code. Try again.");
 
@@ -50,26 +58,28 @@ export const requestEmailOtp = createServerFn({ method: "POST" })
       console.error("Gmail send failed", send.error);
       throw new Error("We could not send the email right now. Try again shortly.");
     }
-    return { ok: true };
+    return { ok: true, challenge };
   });
 
 export const verifyEmailOtp = createServerFn({ method: "POST" })
-  .inputValidator((d: { email: string; otp: string }) =>
+  .inputValidator((d: { email: string; otp: string; challenge: string }) =>
     z
       .object({
         email: EmailSchema,
         otp: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code"),
+        challenge: z.string().regex(/^[a-f0-9]{64}$/, "Request a new code."),
       })
       .parse(d),
   )
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    // Latest unused OTP for this email
+    // Latest unused OTP for this email that was requested by this same browser
     const { data: row, error } = await supabaseAdmin
       .from("email_otps")
       .select("id, otp_hash, expires_at, used_at, attempts")
       .eq("email", data.email)
+      .eq("challenge_hash", hashChallenge(data.challenge))
       .is("used_at", null)
       .order("created_at", { ascending: false })
       .limit(1)

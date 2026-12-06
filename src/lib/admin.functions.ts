@@ -59,6 +59,8 @@ export const listUsers = createServerFn({ method: "GET" })
     };
   });
 
+const INVITES_PER_DAY = 20;
+
 const InviteInput = z.object({
   email: z.string().email().max(254),
   full_name: z.string().min(1).max(120).optional(),
@@ -71,6 +73,24 @@ export const inviteUser = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Bound outbound invitation emails: at most INVITES_PER_DAY across the app.
+    const { data: recent, error: listErr } = await supabaseAdmin.auth.admin.listUsers({
+      page: 1,
+      perPage: 1000,
+    });
+    if (listErr) throw new Error("Could not check invitations. Try again.");
+    const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+    const target = data.email.trim().toLowerCase();
+    if (recent.users.some((u) => u.email?.toLowerCase() === target)) {
+      throw new Error("This person already has an account or a pending invitation.");
+    }
+    const sentToday = recent.users.filter(
+      (u) => u.invited_at && new Date(u.invited_at).getTime() > dayAgo,
+    ).length;
+    if (sentToday >= INVITES_PER_DAY) {
+      throw new Error("Daily invitation limit reached. Try again tomorrow.");
+    }
 
     const { data: invite, error } = await supabaseAdmin.auth.admin.inviteUserByEmail(
       data.email,

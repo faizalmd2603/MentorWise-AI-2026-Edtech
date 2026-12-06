@@ -301,6 +301,7 @@ export type Database = {
       email_otps: {
         Row: {
           attempts: number
+          challenge_hash: string | null
           created_at: string
           email: string
           expires_at: string
@@ -311,6 +312,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           attempts?: number
+          challenge_hash?: string | null
           created_at?: string
           email: string
           expires_at: string
@@ -320,6 +322,7 @@ export type Database = {
         }
         Update: {
           attempts?: number
+          challenge_hash?: string | null
           created_at?: string
           email?: string
           expires_at?: string
