@@ -1,6 +1,6 @@
 import { Trophy } from "lucide-react";
-import trophy from "@/assets/gra-trophy.png.asset.json";
-import winner from "@/assets/gra-winner.webp.asset.json";
+import trophy from "@/assets/gra-trophy-personalized.png.asset.json";
+import winner from "@/assets/gra-winner-4k.webp.asset.json";
 
 export function AwardShowcase() {
   return (
@@ -22,17 +22,17 @@ export function AwardShowcase() {
 
           <figure className="award-trophy-stage relative mx-auto flex w-full max-w-xs flex-col items-center">
             <div className="award-trophy-image relative z-10 flex h-[340px] w-full items-end justify-center sm:h-[370px]">
-              <img src={trophy.url} alt="Global Recognition Awards crystal trophy, reference photograph" width={148} height={359} loading="lazy" className="h-[340px] w-auto max-w-full object-contain sm:h-[370px]" />
+              <img src={trophy.url} alt="Personalized Global Recognition Awards crystal trophy illustration engraved MentorWise AI, Winner 2026" width={1639} height={3481} loading="lazy" className="h-[340px] w-auto max-w-full object-contain sm:h-[370px]" />
             </div>
             <div aria-hidden className="award-plinth h-5 w-56 max-w-full" />
             <figcaption className="mt-5 text-center text-xs leading-relaxed text-muted-foreground">
-              The crystal trophy<br />Reference image supplied by MentorWise AI
+              MentorWise AI · Winner 2026<br />Personalized trophy illustration
             </figcaption>
           </figure>
 
           <figure className="mx-auto w-full max-w-[310px]">
             <div className="award-winner-frame overflow-hidden rounded-lg border border-primary/40 p-2">
-              <img src={winner.url} alt="2026 Global Recognition Award winner title card supplied by MentorWise AI" width={768} height={768} loading="lazy" className="h-auto w-full rounded-sm object-contain" />
+              <img src={winner.url} alt="2026 Global Recognition Award winner title card supplied by MentorWise AI" width={4096} height={4096} loading="lazy" className="h-auto w-full rounded-sm object-contain" />
             </div>
             <figcaption className="mt-4 text-center text-sm text-muted-foreground">2026 winner title card</figcaption>
           </figure>

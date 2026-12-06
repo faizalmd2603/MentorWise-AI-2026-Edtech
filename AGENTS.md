@@ -12,4 +12,4 @@
 - Web search rewrites the question into a short keyword query with conversation context and filters off-topic results, because raw chatty questions return unrelated Google hits.
 - Resume text is rendered through shared paragraph/bullet parsing in src/lib/resume-format.ts, because collapsing newlines merged summaries into one paragraph.
 - Lovable email callbacks under /lovable/* bypass app-level redirects and authenticate within their handlers, because scheduled delivery and email previews must remain reachable without a browser session.
-- Homepage award presentations use a standalone gallery with CDN asset pointers and intact supplied artwork, so new recognition does not overlay existing content or alter trophy inscriptions.
+- Homepage award presentations use a standalone gallery with CDN asset pointers; preserve supplied winner artwork and label personalized trophy edits as illustrations so altered imagery is not presented as documentary evidence.
