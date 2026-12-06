@@ -8,6 +8,7 @@ import { TestimonialCarousel } from "@/components/TestimonialCarousel";
 import { Button } from "@/components/ui/button";
 import { DirectoryBadges } from "@/components/DirectoryBadges";
 import { UdyamEnvelope } from "@/components/UdyamEnvelope";
+import { AwardShowcase } from "@/components/AwardShowcase";
 import banner from "@/assets/mw-banner.png.asset.json";
 import { STOCK_AGENT_IMAGES } from "@/lib/stock-images";
 import {
@@ -58,6 +59,7 @@ function Home() {
   return (
     <SiteLayout>
       <Hero />
+      <AwardShowcase />
       <BentoDeck />
       <BannerReveal />
       <UdyamEnvelope />

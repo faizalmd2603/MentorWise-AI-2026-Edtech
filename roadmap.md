@@ -1,4 +1,5 @@
 # Homepage motion revision
+- [x] Add the 2026 winner artwork and cropped reference-trophy showcase; verify phone, tablet and desktop layouts.
 - [x] Add actual admin-only API usage dashboard with 30-second refresh; verified Groq token usage, assistant switching and denied direct access for other accounts.
 - [ ] Replace exposed Google AI key: secure replacement form was declined.
 - [ ] Store provider credentials in GitHub secrets: requires repository/environment and authorized GitHub access.

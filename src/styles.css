@@ -555,3 +555,26 @@ html { scroll-behavior: smooth; }
 .udyam-cert-out { animation: udyam-rise .5s cubic-bezier(.4,0,.6,1) reverse both; }
 @keyframes udyam-rise { from { transform: translateY(45vh) scale(.35); opacity: .3; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .udyam-cta, .udyam-cursor, .udyam-ripple { animation: none; } }
+
+/* Recognition gallery: original artwork remains intact on a quiet display stage. */
+:root {
+  --award-stage: oklch(0.075 0.004 85);
+  --award-plinth-top: oklch(0.32 0.025 85);
+  --award-shadow: 0 20px 36px -18px color-mix(in oklab, var(--background) 90%, transparent);
+}
+.award-showcase { background: var(--award-stage); }
+.award-showcase h2 { letter-spacing: 0; }
+.award-trophy-stage { isolation: isolate; }
+.award-plinth {
+  border-radius: 50%;
+  background: var(--award-plinth-top);
+  border: 1px solid color-mix(in oklab, var(--primary) 25%, var(--border));
+  box-shadow: var(--award-shadow);
+}
+.award-trophy-image { transform-origin: bottom center; transition: transform 800ms cubic-bezier(.2,.8,.2,1); }
+.award-trophy-stage:hover .award-trophy-image { transform: translateY(-5px); }
+.award-winner-frame { background: var(--card); box-shadow: var(--award-shadow); }
+@media (prefers-reduced-motion: reduce) {
+  .award-trophy-image { transition: none; }
+  .award-trophy-stage:hover .award-trophy-image { transform: none; }
+}
