@@ -18,3 +18,4 @@
 - Deleting an announcement also removes its stored images that no other announcement uses, because long-lived image links must stop working with the post.
 - Earlier-chat memory reaches the model as a labelled data message, never inside the system prompt, because it is user-written text.
 - Rate-limit keys come only from the hosting edge address, never client-writable forwarding headers; admin invitations are deduplicated and capped per day.
+- The award trophy is a CSS 3D box (src/components/TrophyViewer.tsx): engraved texture only on the front and back faces, plain glass sides, and the globe drawn as a flat overlay above the box, because the globe must stay visible from every side without depth-sorting glitches.

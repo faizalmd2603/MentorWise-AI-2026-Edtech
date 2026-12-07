@@ -1,5 +1,5 @@
 import { Trophy } from "lucide-react";
-import trophy from "@/assets/gra-trophy-personalized.png.asset.json";
+import { TrophyViewer } from "@/components/TrophyViewer";
 import winner from "@/assets/gra-winner-4k.webp.asset.json";
 
 export function AwardShowcase() {
@@ -21,11 +21,8 @@ export function AwardShowcase() {
           </div>
 
           <figure className="award-trophy-stage relative mx-auto flex w-full max-w-xs flex-col items-center">
-            <div className="award-trophy-image relative z-10 flex h-[340px] w-full items-end justify-center sm:h-[370px]">
-              <img src={trophy.url} alt="Personalized Global Recognition Awards crystal trophy illustration engraved MentorWise AI, Winner 2026" width={1639} height={3481} loading="lazy" className="h-[340px] w-auto max-w-full object-contain sm:h-[370px]" />
-            </div>
-            <div aria-hidden className="award-plinth h-5 w-56 max-w-full" />
-            <figcaption className="mt-5 text-center text-xs leading-relaxed text-muted-foreground">
+            <TrophyViewer />
+            <figcaption className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
               MentorWise AI · Winner 2026<br />Personalized trophy illustration
             </figcaption>
           </figure>

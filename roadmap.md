@@ -1,4 +1,5 @@
 # Homepage motion revision
+- [x] Make the award trophy turnable by drag, swipe, sideways scroll, keys and arrow buttons; verified on laptop and phone sizes.
 - [x] Enhance the winner card to 4K and personalize the high-resolution trophy engraving; verify the updated showcase on phone and desktop.
 - [x] Add the 2026 winner artwork and cropped reference-trophy showcase; verify phone, tablet and desktop layouts.
 - [x] Add actual admin-only API usage dashboard with 30-second refresh; verified Groq token usage, assistant switching and denied direct access for other accounts.
