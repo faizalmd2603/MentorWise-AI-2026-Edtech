@@ -22,8 +22,11 @@ export function TrophyViewer() {
     const el = viewerRef.current;
     if (!el) return;
     const { angle } = motion.current;
+    const width = el.querySelector<HTMLElement>(".trophy-box")?.offsetWidth ?? 0;
+    // Follow the engraved rings through a turn, then return to center on the plain sides.
+    const globeShift = Math.sin((angle * Math.PI) / 90) * width * 0.4;
     el.style.setProperty("--trophy-angle", `${angle.toFixed(2)}deg`);
-    el.style.setProperty("--trophy-facing", Math.abs(Math.cos((angle * Math.PI) / 180)).toFixed(3));
+    el.style.setProperty("--trophy-globe-shift", `${globeShift.toFixed(2)}px`);
   }, []);
 
   const settle = useCallback(() => {
@@ -82,8 +85,7 @@ export function TrophyViewer() {
 
   const turnQuarter = useCallback((direction: 1 | -1) => {
     const m = motion.current;
-    const from = m.target ?? m.angle;
-    turnTo((direction === 1 ? Math.floor(from / 90 + 0.01) + 1 : Math.ceil(from / 90 - 0.01) - 1) * 90);
+    turnTo((m.target ?? m.angle) + direction * 90);
   }, [turnTo]);
 
   useEffect(() => {
@@ -155,6 +157,7 @@ export function TrophyViewer() {
         }}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}
         onKeyDown={(event) => {
           if (event.key === "ArrowLeft") turnTo((motion.current.target ?? motion.current.angle) - 30);
           else if (event.key === "ArrowRight") turnTo((motion.current.target ?? motion.current.angle) + 30);

@@ -582,7 +582,7 @@ html { scroll-behavior: smooth; }
   --trophy-w: calc(var(--trophy-h) * 0.3358);
   --trophy-d: calc(var(--trophy-w) * 0.8);
   --trophy-angle: -24deg;
-  --trophy-facing: 0.914;
+  --trophy-globe-shift: 0px;
   position: relative;
   width: calc(var(--trophy-w) * 1.7);
   height: var(--trophy-h);
@@ -634,7 +634,8 @@ html { scroll-behavior: smooth; }
   width: calc(var(--trophy-w) * 0.629);
   height: auto;
   pointer-events: none;
-  transform: translate(calc(-50% - var(--trophy-w) * 0.068 * var(--trophy-facing)), -50%);
+  transform: translate(calc(-50% + var(--trophy-globe-shift)), -50%);
+  will-change: transform;
 }
 .trophy-turn {
   display: inline-flex;
