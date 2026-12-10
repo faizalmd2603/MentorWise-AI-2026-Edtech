@@ -37,6 +37,9 @@ import { useAuthReady } from "@/hooks/use-auth-ready";
 
 const SITE = "https://mentorwiseai.store";
 const ResumeBuilder = lazy(() => import('@/components/ResumeBuilder').then(m => ({ default: m.ResumeBuilder })));
+import { tryAgent } from "@/lib/trial.functions";
+import { TRIAL_QUESTION_MAX, isTrialAgent } from "@/lib/trial";
+
 const MentorVideoCall = lazy(() => import('@/components/MentorVideoCall').then(m => ({ default: m.MentorVideoCall })));
 
 export const Route = createFileRoute("/agents/$agentId")({
@@ -112,6 +115,7 @@ function AgentChat() {
   const agent = AGENTS.find((a) => a.id === agentId);
   const { isReady, user } = useAuthReady();
   const chat = useServerFn(chatWithAgent);
+  const trial = useServerFn(tryAgent);
   const imgFn = useServerFn(generateImage);
   const listThreads = useServerFn(listChatThreads);
   const getThread = useServerFn(getChatThread);
@@ -355,13 +359,32 @@ function AgentChat() {
     const text = (textOverride ?? input).trim();
     if ((!text && attach.length === 0) || loading) return;
     if (!user) {
-      setMessages((m) => [
-        ...m,
-        { role: "user", content: text || "(see attached)", attachments: attach.length ? attach : undefined },
-        { role: "assistant", content: "Please sign in to chat with this agent. Tap the Sign in button below to continue — it's free." },
-      ]);
+      const asked = text || "(see attached)";
+      const hadFiles = attach.length > 0;
+      setMessages((m) => [...m, { role: "user", content: asked, attachments: hadFiles ? attach : undefined }]);
       setInput("");
       setAttach([]);
+      const signInNote = "Please sign in to chat with this agent. Tap the Sign in button above to continue — it's free.";
+      // Signed-out visitors get a few short sample answers (text only) before signing in.
+      if (hadFiles || text.length < 3 || !isTrialAgent(agent!.id) || agent!.comingSoon) {
+        setMessages((m) => [...m, { role: "assistant", content: hadFiles ? `Uploads need a free account. ${signInNote}` : signInNote }]);
+        return;
+      }
+      setLoading(true);
+      setPhase("typing");
+      try {
+        const res = await trial({ data: { agentId: agent!.id, question: text.slice(0, TRIAL_QUESTION_MAX) } });
+        if (res.ok) {
+          window.__lovableEvents?.track?.("project.try_it_used", { agent_id: agent!.id, source: "agent" });
+          setMessages((m) => [...m, { role: "assistant", content: `${res.reply}\n\n---\n\n*This was a free sample answer. Sign in (free) to continue this chat, upload files and save your history.*` }]);
+        } else {
+          setMessages((m) => [...m, { role: "assistant", content: res.reason === "limit" ? `You've used today's free sample answers. ${signInNote}` : "I couldn't answer just now. Please try again in a moment." }]);
+        }
+      } catch {
+        setMessages((m) => [...m, { role: "assistant", content: "I couldn't answer just now. Please try again in a moment." }]);
+      } finally {
+        setLoading(false);
+      }
       return;
     }
     const userMsg: Msg = { role: "user", content: text || "(see attached)", attachments: attach.length ? attach : undefined };
@@ -450,6 +473,7 @@ function AgentChat() {
 
   return (
     <SiteLayout>
+      <span data-no-reveal hidden />
       {/* Ambient 3D backdrop */}
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className="absolute -top-40 -left-20 h-[480px] w-[480px] rounded-full bg-cyber/20 blur-3xl animate-orb" />
@@ -630,10 +654,11 @@ function AgentChat() {
               <div className="border-b border-border/50 bg-gradient-to-r from-cyber/15 via-magenta/10 to-transparent px-5 py-3 flex items-center gap-3">
                 <Lock className="h-4 w-4 text-cyber shrink-0" />
                 <div className="flex-1 text-xs sm:text-sm text-muted-foreground">
-                  Sign in to chat with <span className="text-foreground font-medium">{agent.name}</span> — it's free.
+                  {isTrialAgent(agent.id) && !agent.comingSoon ? <>Ask a question now for a free sample answer. Sign in to keep chatting with </> : <>Sign in to chat with </>}<span className="text-foreground font-medium">{agent.name}</span> — it's free.
                 </div>
                 <Link
                   to="/auth"
+                  onClick={() => window.__lovableEvents?.track?.("project.signin_started", { source: "agent_banner" })}
                   className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-br from-cyber to-magenta px-3 py-1.5 text-xs font-semibold text-primary-foreground glow-cyan hover:brightness-110 transition"
                 >
                   Sign in

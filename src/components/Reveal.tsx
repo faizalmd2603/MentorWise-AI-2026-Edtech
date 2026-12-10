@@ -13,9 +13,8 @@ type RevealProps = {
 };
 
 /**
- * Scroll-driven reveal wrapper. Adds `.is-visible` when the element enters
- * the viewport and removes it again once it fully leaves, so sections glide
- * in every time the visitor scrolls back to them.
+ * Scroll-driven reveal wrapper. Adds `.is-visible` the first time the element
+ * enters the viewport and keeps it, so content never disappears again.
  */
 export function Reveal({
   children,
@@ -34,8 +33,10 @@ export function Reveal({
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting && entry.intersectionRatio >= threshold) setVisible(true);
-          else if (!entry.isIntersecting) setVisible(false);
+          if (entry.isIntersecting && entry.intersectionRatio >= threshold) {
+            setVisible(true);
+            io.disconnect();
+          }
         }
       },
       { threshold: [0, threshold], rootMargin: "0px 0px -6% 0px" },

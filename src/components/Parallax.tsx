@@ -19,6 +19,7 @@ export function Parallax({ children, className = "", speed = 60, exit = false }:
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let frame = 0;
     const update = () => {
       frame = 0;

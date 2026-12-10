@@ -615,6 +615,25 @@ export type Database = {
         }
         Relationships: []
       }
+      trial_usage: {
+        Row: {
+          count: number
+          day: string
+          visitor_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          count?: number
+          day?: string
+          visitor_key: string
+        }
+        Update: {
+          count?: number
+          day?: string
+          visitor_key?: string
+        }
+        Relationships: []
+      }
       user_reports: {
         Row: {
           created_at: string
@@ -683,6 +702,10 @@ export type Database = {
     }
     Functions: {
       api_usage_report: { Args: Record<PropertyKey, never>; Returns: Json }
+      consume_trial: {
+        Args: { p_key: string; p_limit: number; p_site_limit: number }
+        Returns: boolean
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean

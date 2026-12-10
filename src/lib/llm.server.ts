@@ -14,6 +14,8 @@ export type LlmOptions = {
   multimodal?: boolean;
   /** Reasoning depth. "low" keeps replies fast; "high" is for Think mode. */
   reasoning?: "low" | "medium" | "high";
+  /** Set false to return a reply cut by the token limit as it is, without paying for continuations. */
+  continueOnLength?: boolean;
 };
 
 type Provider = {
@@ -96,7 +98,7 @@ export class LlmUnavailableError extends Error {
  * Retryable/credit errors (401/402/403/429/5xx) fall through to the next provider.
  */
 export async function llmChat(messages: LlmMessage[], opts: LlmOptions = {}): Promise<LlmResult> {
-  const { maxTokens = 4096, temperature = 0.7, multimodal = false, reasoning = "low" } = opts;
+  const { maxTokens = 4096, temperature = 0.7, multimodal = false, reasoning = "low", continueOnLength = true } = opts;
   const statuses: number[] = [];
 
   for (const p of PROVIDERS) {
@@ -143,7 +145,7 @@ export async function llmChat(messages: LlmMessage[], opts: LlmOptions = {}): Pr
       }
       // If the reply was cut off by the token limit, ask the model to continue
       // (up to 2 times) so users never see a half-finished answer.
-      for (let i = 0; i < 2 && json.choices?.[0]?.finish_reason === "length"; i++) {
+      for (let i = 0; continueOnLength && i < 2 && json.choices?.[0]?.finish_reason === "length"; i++) {
         res = await call([
           ...payloadMessages,
           { role: "assistant", content: text },
