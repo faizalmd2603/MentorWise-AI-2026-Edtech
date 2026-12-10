@@ -29,7 +29,7 @@ export function DirectoryBadges() {
         <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-5">
           {listings.map(listing => (
             <a key={listing.href} href={listing.href} target="_blank" rel="noopener" title={listing.alt} className="directory-link flex min-h-20 max-w-full items-center justify-center" aria-label={listing.alt}>
-              <img src={listing.image} alt={listing.alt} width={listing.width} height={listing.height} className="h-auto max-w-full" />
+              <img src={listing.image} alt={listing.alt} width={listing.width} height={listing.height} loading="lazy" className="h-auto max-w-full" />
             </a>
           ))}
           <a href="https://strategic-flow-audit.replit.app/directory" target="_blank" rel="noopener noreferrer" className="directory-link inline-flex min-h-12 items-center gap-2 rounded-md border border-primary/40 bg-card px-4 py-2 font-mono text-xs font-bold text-primary">

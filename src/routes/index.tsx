@@ -94,7 +94,7 @@ function Hero() {
           <span className="tracking-wide">New · 12 AI mentors, always free</span>
         </div>
 
-        <h1 className="mt-8 font-display text-[2.7rem] font-extrabold leading-[1.05] tracking-tight animate-fade-up [animation-delay:80ms] sm:text-6xl lg:text-[4.5rem]">
+        <h1 className="mt-8 font-display text-[2.7rem] font-extrabold leading-[1.05] tracking-tight animate-rise-in sm:text-6xl lg:text-[4.5rem]">
           Master your career
           <br />
           <span className="shimmer-text">
@@ -165,6 +165,7 @@ function BentoDeck() {
                 alt="Students using MentorWise AI agents"
                 width={1600}
                 height={900}
+                loading="lazy"
                 className="h-40 w-full object-cover transition-transform duration-700 group-hover:scale-[1.05] sm:h-48"
               />
             </div>

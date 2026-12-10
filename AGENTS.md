@@ -19,3 +19,4 @@
 - Earlier-chat memory reaches the model as a labelled data message, never inside the system prompt, because it is user-written text.
 - Rate-limit keys come only from the hosting edge address, never client-writable forwarding headers; admin invitations are deduplicated and capped per day.
 - The award trophy is a CSS 3D box (src/components/TrophyViewer.tsx): engraved texture only on the front and back faces, plain glass sides, and the globe drawn as a flat overlay above the box, because the globe must stay visible from every side without depth-sorting glitches.
+- Fonts are self-hosted through @fontsource-variable imports in src/styles.css with the heading and body files preloaded in __root.tsx, and the header uses a small logo asset, because an external font stylesheet and a full-size logo delayed the first paint; first-screen headline text must not start at opacity 0.
