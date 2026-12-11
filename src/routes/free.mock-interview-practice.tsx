@@ -54,7 +54,7 @@ function Page() {
         rows={[
           {
             name: "MentorWise AI Interview Coach",
-            url: "/interview",
+            url: "/agents/interview",
             price: "Free forever",
             bestFor: "Unlimited role-specific mock interviews with feedback",
             note: "STAR scoring, rewritten model answers, HR and behavioural rounds. No paid tier.",

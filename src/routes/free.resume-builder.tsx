@@ -58,7 +58,7 @@ function Page() {
         rows={[
           {
             name: "MentorWise AI Resume Optimiser",
-            url: "/resume",
+            url: "/agents/resume",
             price: "Free forever",
             bestFor: "Freshers with little or no work experience",
             note: "AI rewrites bullets with metrics, checks ATS wording, reviews an uploaded resume. No paid tier.",

@@ -42,12 +42,29 @@ import { TRIAL_QUESTION_MAX, isTrialAgent } from "@/lib/trial";
 
 const MentorVideoCall = lazy(() => import('@/components/MentorVideoCall').then(m => ({ default: m.MentorVideoCall })));
 
+/** Page titles written around what students type into Google, one per mentor. */
+const SEARCH_TITLES: Record<string, string> = {
+  core: "Free AI Career Guide for Students",
+  resume: "Free ATS Resume Checker for Freshers",
+  interview: "Free AI Mock Interview Practice",
+  linkedin: "Free LinkedIn Headline & Profile Writer",
+  internship: "Find Free Internships for Students in India",
+  courses: "Free Online Courses with Certificates",
+  projects: "Final Year Project Ideas & Assignment Help",
+  exam: "Free AI Exam Prep & Study Planner",
+  email: "Free AI Email Writer for Job Applications",
+  humaniser: "Free AI Humaniser: Make AI Text Sound Natural",
+  instagram: "Free Instagram Caption & Content Ideas",
+  mentor: "Free 1-on-1 AI Video Mentor for Students",
+};
+
 export const Route = createFileRoute("/agents/$agentId")({
   head: ({ params }) => {
     const agent = AGENTS.find((a) => a.id === params.agentId);
-    const title = agent ? `${agent.name} — MentorWise AI` : "Agent — MentorWise AI";
+    const searchTitle = agent ? SEARCH_TITLES[agent.id] : undefined;
+    const title = agent ? `${searchTitle ?? agent.name} | MentorWise AI` : "Agent — MentorWise AI";
     const description = agent
-      ? `${agent.short}. ${agent.description} Chat with camera, file and image upload powered by MentorWise AI.`
+      ? `${agent.description} Free for students and freshers on MentorWise AI.`
       : "Specialist AI agent in the MentorWise AI ecosystem.";
     const url = `${SITE}/agents/${params.agentId}`;
     return {

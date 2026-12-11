@@ -824,7 +824,7 @@ html { scroll-behavior: smooth; }
     flex-direction: column;
     justify-content: center;
     z-index: calc(10 - var(--i));
-    opacity: calc(1 + var(--gone) * 1.6 - var(--behind) * .28);
+    opacity: calc(1 + (var(--gone) + .5) * 2 * min(1, var(--gone) * -100) - var(--behind) * .28);
     transform:
       translate3d(0, calc(var(--behind) * 30px + var(--gone) * 130%), calc(var(--behind) * -150px))
       rotateX(calc(var(--behind) * -5deg + var(--gone) * 14deg));

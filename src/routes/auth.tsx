@@ -15,6 +15,7 @@ export const Route = createFileRoute("/auth")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { title: "Sign in or Sign up — MentorWise AI" },
+      { name: "robots", content: "noindex,follow" },
       {
         name: "description",
         content:

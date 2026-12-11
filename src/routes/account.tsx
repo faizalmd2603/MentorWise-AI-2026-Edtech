@@ -20,6 +20,7 @@ export const Route = createFileRoute("/account")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { title: "My Account — MentorWise AI" },
+      { name: "robots", content: "noindex,follow" },
       { name: "description", content: "Manage your MentorWise AI account, update your profile, change your password, and switch between student and working professional." },
       { property: "og:title", content: "My Account — MentorWise AI" },
       { property: "og:description", content: "Sign in, sign up, and manage your MentorWise AI profile." },

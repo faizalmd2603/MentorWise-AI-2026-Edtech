@@ -54,7 +54,7 @@ function Page() {
         rows={[
           {
             name: "MentorWise AI Internship Scout",
-            url: "/internships",
+            url: "/agents/internship",
             price: "Free forever",
             bestFor: "Finding no-fee internships and writing the application",
             note: "Searches live sources, filters out paid 'training' schemes, then drafts resume, email and interview prep.",

@@ -24,8 +24,9 @@ function place(index: number, count: number, turn: number, radius: number) {
   const angle = (index / count) * Math.PI * 2 + turn;
   const depth = Math.cos(angle); // 1 = nearest, -1 = farthest
   const x = Math.sin(angle) * radius;
-  const y = -depth * radius * 0.2;
-  const scale = 0.62 + (depth + 1) * 0.24;
+  // Seen slightly from above: near tiles pass below the centre, far tiles above it.
+  const y = depth * radius * 0.55;
+  const scale = (0.6 + (depth + 1) * 0.22) * (radius < 180 ? 0.8 : 1);
   return {
     transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`,
     opacity: (0.28 + (depth + 1) * 0.36).toFixed(2),

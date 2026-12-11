@@ -24,7 +24,10 @@ export function PinnedSteps() {
       const rect = el.getBoundingClientRect();
       const span = rect.height - window.innerHeight;
       const progress = span > 0 ? Math.min(1, Math.max(0, -rect.top / span)) : 0;
-      const position = progress * (STEPS.length - 1);
+      // Hold each card still for half of its stretch, then hand over quickly, so two cards are never half-shown for long.
+      const raw = progress * (STEPS.length - 1);
+      const whole = Math.min(Math.floor(raw), STEPS.length - 2);
+      const position = whole + Math.min(1, Math.max(0, (raw - whole - 0.25) * 2));
       el.style.setProperty("--step", position.toFixed(3));
       setActive(Math.round(position));
     };

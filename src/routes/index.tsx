@@ -9,6 +9,12 @@ import { Button } from "@/components/ui/button";
 import { DirectoryBadges } from "@/components/DirectoryBadges";
 import { UdyamEnvelope } from "@/components/UdyamEnvelope";
 import { AwardShowcase } from "@/components/AwardShowcase";
+import { TryItBox } from "@/components/TryItBox";
+import { Parallax } from "@/components/Parallax";
+import { Tilt } from "@/components/motion/Tilt";
+import { MentorRing } from "@/components/motion/MentorRing";
+import { PinnedSteps } from "@/components/motion/PinnedSteps";
+import { ScrollRail, type RailStop } from "@/components/motion/ScrollRail";
 import banner from "@/assets/mw-banner.png.asset.json";
 import { STOCK_AGENT_IMAGES } from "@/lib/stock-images";
 import {
@@ -55,20 +61,46 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
+const RAIL_STOPS: RailStop[] = [
+  { id: "try", label: "Try it" },
+  { id: "mentors", label: "Mentors" },
+  { id: "how", label: "How it works" },
+  { id: "studio", label: "Studio" },
+  { id: "stories", label: "Stories" },
+  { id: "award", label: "Award" },
+  { id: "start", label: "Start" },
+];
+
+/** Scrolls to the try-it box and puts the cursor in it. */
+function openTryIt() {
+  const box = document.getElementById("try");
+  if (!box) return;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  box.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
+  box.querySelector("textarea")?.focus({ preventScroll: true });
+}
+
 function Home() {
   return (
     <SiteLayout>
+      <ScrollRail stops={RAIL_STOPS} />
       <Hero />
-      <AwardShowcase />
+      <MentorOrbit />
+      <PinnedSteps />
+      <AgentBento />
+      <div id="stories" className="scroll-mt-24">
+        <TestimonialCarousel />
+      </div>
+      <div id="award" className="scroll-mt-24">
+        <AwardShowcase />
+      </div>
       <BentoDeck />
       <BannerReveal />
       <UdyamEnvelope />
       <Marquee />
-      <DirectoryBadges />
-      <AgentBento />
-      <TestimonialCarousel />
       <NexoraShowcase />
       <Testimonial />
+      <DirectoryBadges />
       <CTA />
     </SiteLayout>
   );
@@ -83,10 +115,19 @@ function Hero() {
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute left-1/2 top-[-18%] h-[38rem] w-[38rem] -translate-x-1/2 rounded-full bg-primary/15 blur-[130px] animate-aurora" />
         <div className="absolute right-[-10%] top-[30%] h-[26rem] w-[26rem] rounded-full bg-lilac/12 blur-[120px] animate-orb" />
+        <Parallax speed={-90} className="absolute left-[6%] top-[22%] hidden md:block">
+          <div className="depth-shape h-28 w-28 opacity-70" />
+        </Parallax>
+        <Parallax speed={140} className="absolute right-[8%] top-[12%] hidden md:block">
+          <div className="depth-shape h-20 w-20 opacity-60" />
+        </Parallax>
+        <Parallax speed={-160} className="absolute right-[14%] top-[58%] hidden lg:block">
+          <div className="depth-shape h-36 w-36 opacity-40" />
+        </Parallax>
       </div>
 
-      <div className="mx-auto flex max-w-5xl flex-col items-center px-4 pt-16 pb-14 text-center sm:px-6 lg:pt-24">
-        <div className="pill animate-fade-up">
+      <div className="mx-auto flex max-w-5xl flex-col items-center px-4 pt-12 pb-14 text-center sm:px-6 lg:pt-16">
+        <div className="pill">
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
@@ -94,7 +135,7 @@ function Hero() {
           <span className="tracking-wide">New · 12 AI mentors, always free</span>
         </div>
 
-        <h1 className="mt-8 font-display text-[2.7rem] font-extrabold leading-[1.05] tracking-tight animate-rise-in sm:text-6xl lg:text-[4.5rem]">
+        <h1 className="mt-6 font-display text-[2.7rem] font-extrabold leading-[1.05] tracking-tight animate-rise-in sm:text-6xl lg:text-[4.5rem]">
           Master your career
           <br />
           <span className="shimmer-text">
@@ -102,7 +143,7 @@ function Hero() {
           </span>
         </h1>
 
-        <p className="mt-7 max-w-2xl text-base leading-relaxed text-muted-foreground animate-fade-up [animation-delay:160ms] sm:text-xl">
+        <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-xl">
           MentorWise AI blends personal mentorship with intelligent tools so students, freshers and
           professionals move faster on{" "}
           <span className="font-semibold text-foreground">
@@ -110,23 +151,26 @@ function Hero() {
           </span>
         </p>
 
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3 animate-fade-up [animation-delay:240ms]">
-          <Link
-            to="/agents"
+        <TryItBox source="home" className="mt-9 w-full max-w-3xl" />
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={openTryIt}
             className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_18px_40px_-18px_color-mix(in_oklab,var(--color-primary)_90%,transparent)] transition hover:-translate-y-0.5 hover:brightness-110"
           >
             Start free
             <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-          </Link>
+          </button>
           <Link
-            to="/founders"
+            to="/agents"
             className="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-6 py-3.5 text-sm font-semibold text-foreground backdrop-blur transition hover:-translate-y-0.5 hover:bg-secondary"
           >
-            Meet the core team
+            See all 12 mentors
           </Link>
         </div>
 
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-xs text-muted-foreground animate-fade-up [animation-delay:320ms]">
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5 text-primary" /> Always 100% free</span>
           <span className="inline-flex items-center gap-1.5"><Bot className="h-3.5 w-3.5 text-lilac" /> 12 specialised agents</span>
           <span className="inline-flex items-center gap-1.5"><Star className="h-3.5 w-3.5 text-butter fill-current" /> Built in Chennai</span>
@@ -134,6 +178,48 @@ function Hero() {
 
         <ScrollIndicator label="Keep scrolling" />
       </div>
+    </section>
+  );
+}
+
+/* ------------------------------ Mentor orbit ------------------------------ */
+
+const ORBIT_LINKS = [
+  { agentId: "resume" as const, label: "Fix my resume" },
+  { agentId: "interview" as const, label: "Practise an interview" },
+  { agentId: "internship" as const, label: "Find an internship" },
+  { agentId: "linkedin" as const, label: "Improve my LinkedIn" },
+];
+
+function MentorOrbit() {
+  return (
+    <section id="mentors" className="relative mx-auto grid max-w-7xl scroll-mt-24 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
+      <div>
+        <div className="pill"><Users className="h-3.5 w-3.5 text-primary" /> Twelve mentors</div>
+        <h2 className="mt-4 font-display text-4xl font-bold sm:text-5xl">
+          One mentor for each job. <span className="text-muted-foreground">Pick what you need today.</span>
+        </h2>
+        <p className="mt-4 max-w-xl text-muted-foreground">
+          Resume, interviews, internships, courses, LinkedIn, exams, projects and more. Each mentor
+          does one thing well, so you always know who to ask.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          {ORBIT_LINKS.map((item) => (
+            <Link
+              key={item.agentId}
+              to="/agents/$agentId"
+              params={{ agentId: item.agentId }}
+              className="group inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-3 text-sm font-semibold transition hover:-translate-y-0.5 hover:border-primary/50"
+            >
+              {item.label}
+              <ArrowRight className="h-4 w-4 text-primary transition group-hover:translate-x-0.5" />
+            </Link>
+          ))}
+        </div>
+      </div>
+      <Parallax speed={-40}>
+        <MentorRing />
+      </Parallax>
     </section>
   );
 }
@@ -204,7 +290,7 @@ function BentoDeck() {
         {/* Small: resume */}
         <Reveal delay={160}>
           <SmallTile
-            to="/resume"
+            to="/free/resume-builder"
             icon={<FileText className="h-6 w-6 text-lilac" />}
             title="Resume AI"
             desc="Optimise your CV for modern ATS systems, step by step."
@@ -313,7 +399,7 @@ function AgentBento() {
     if (node) node.scrollBy({ left: step * node.clientWidth * .8, behavior: "smooth" });
   };
   return (
-    <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+    <section id="studio" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-20 sm:px-6">
       <Reveal className="mb-12 max-w-3xl">
         <div className="pill">
           <span className="h-2 w-2 rounded-full bg-primary" /> The Studio
@@ -334,7 +420,7 @@ function AgentBento() {
       </div>
       <div ref={shelf} className="feature-motion-grid feature-shelf">
         {FEATURES.map((f) => (
-          <div key={f.title} className="feature-slide">
+          <Tilt key={f.title} className="feature-slide">
             <Link
               to="/agents/$agentId" params={{ agentId: f.agentId }}
               className="motion-card group flex h-full flex-col overflow-hidden rounded-[2rem] border border-border bg-card"
@@ -357,7 +443,7 @@ function AgentBento() {
                 </div>
               </div>
             </Link>
-          </div>
+          </Tilt>
         ))}
       </div>
     </section>
@@ -430,7 +516,7 @@ function Testimonial() {
 
 function CTA() {
   return (
-    <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
+    <section id="start" className="mx-auto max-w-7xl scroll-mt-24 px-4 pb-24 sm:px-6">
       <Reveal>
         <div className="relative overflow-hidden rounded-[2.5rem] bg-primary p-10 text-primary-foreground sm:p-14">
           <div aria-hidden className="absolute -top-16 -right-10 h-64 w-64 rounded-full bg-lilac/40 blur-3xl animate-orb" />
@@ -441,15 +527,22 @@ function CTA() {
                 Start your career for free today.
               </h2>
               <p className="mt-3 max-w-xl text-primary-foreground/75">
-                Open your first AI agent in under 10 seconds. No card, no signup wall.
+                Ask your first question in under 10 seconds. No card, and no sign-in for your first answers.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 sm:justify-end">
-              <Link
-                to="/agents"
+              <button
+                type="button"
+                onClick={openTryIt}
                 className="inline-flex items-center gap-2 rounded-full bg-background px-5 py-3 text-sm font-semibold text-foreground shadow-sm transition hover:-translate-y-0.5"
               >
-                Open the Studio <ArrowRight className="h-4 w-4" />
+                Try a mentor now <ArrowRight className="h-4 w-4" />
+              </button>
+              <Link
+                to="/agents"
+                className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/30 bg-transparent px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-foreground/10"
+              >
+                Open the Studio
               </Link>
               <Link
                 to="/contact"

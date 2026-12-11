@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { formatDayTime } from "@/lib/format-date";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -117,7 +118,7 @@ function EventsPage() {
                     {e.status === "live" && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />}
                     {e.status}
                   </span>
-                  <time className="text-xs text-muted-foreground"><Calendar className="mr-1 inline h-3 w-3" />{new Date(e.scheduled_at).toLocaleString()}</time>
+                  <time className="text-xs text-muted-foreground"><Calendar className="mr-1 inline h-3 w-3" />{formatDayTime(e.scheduled_at)}</time>
                 </div>
                 <h2 className="text-lg font-bold">{e.title}</h2>
                 <p className="mt-1 text-xs text-muted-foreground">Host: {e.host_name}</p>

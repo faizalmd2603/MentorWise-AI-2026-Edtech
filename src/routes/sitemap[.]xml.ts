@@ -20,22 +20,17 @@ export const Route = createFileRoute("/sitemap.xml")({
         // lastmod is emitted only when a page's content was actually updated.
 
         const entries: SitemapEntry[] = [
-          { path: "/", changefreq: "daily", priority: "1.0", lastmod: "2026-10-09" },
+          { path: "/", changefreq: "daily", priority: "1.0", lastmod: "2026-12-11" },
           { path: "/agents", changefreq: "daily", priority: "0.95", lastmod: "2026-10-04" },
           { path: "/events", changefreq: "daily", priority: "0.95" },
           { path: "/feed", changefreq: "daily", priority: "0.9" },
-          { path: "/auth", changefreq: "yearly", priority: "0.3" },
-          { path: "/resume", changefreq: "weekly", priority: "0.9" },
-          { path: "/interview", changefreq: "weekly", priority: "0.9" },
-          { path: "/internships", changefreq: "weekly", priority: "0.9" },
-          { path: "/mentorlink", changefreq: "weekly", priority: "0.9" },
           { path: "/about", changefreq: "monthly", priority: "0.75" },
           { path: "/founders", changefreq: "monthly", priority: "0.75", lastmod: "2026-08-28" },
           { path: "/contact", changefreq: "monthly", priority: "0.6" },
           { path: "/resources/job-search-sites", changefreq: "monthly", priority: "0.7" },
           { path: "/blog", changefreq: "weekly", priority: "0.8" },
           { path: "/hall-of-fame", changefreq: "monthly", priority: "0.85" },
-          { path: "/compare", changefreq: "weekly", priority: "0.85", lastmod: "2026-09-07" },
+          { path: "/compare", changefreq: "weekly", priority: "0.85", lastmod: "2026-12-11" },
           {
             path: "/compare/unstop-alternatives",
             changefreq: "weekly",
@@ -55,7 +50,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             lastmod: "2026-09-07",
           },
           { path: "/faq", changefreq: "monthly", priority: "0.85", lastmod: "2026-09-09" },
-          { path: "/free", changefreq: "weekly", priority: "0.85", lastmod: "2026-09-09" },
+          { path: "/free", changefreq: "weekly", priority: "0.85", lastmod: "2026-12-11" },
           {
             path: "/free/resume-builder",
             changefreq: "weekly",

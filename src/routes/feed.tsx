@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { formatDayTime } from "@/lib/format-date";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { memo, useMemo } from "react";
@@ -61,10 +62,7 @@ const AnnouncementItem = memo(({ a }: { a: any }) => {
           {a.author_name}
         </span>
         <time className="text-xs text-muted-foreground" dateTime={a.created_at}>
-          {new Date(a.created_at).toLocaleString(undefined, {
-            dateStyle: "medium",
-            timeStyle: "short",
-          })}
+          {formatDayTime(a.created_at)}
         </time>
       </div>
       <h2 className="text-lg font-bold text-foreground sm:text-xl">{a.title}</h2>

@@ -30,7 +30,7 @@ type Status = "idle" | "loading" | "done" | "limit" | "error";
 
 type TryItBoxProps = {
   /** Where the box sits; reported with usage so each placement can be judged. */
-  source: "home" | "agents";
+  source: "home" | "agents" | "free";
   className?: string;
 };
 

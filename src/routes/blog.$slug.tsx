@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound, useRouter, type ErrorRouteComponent } from "@tanstack/react-router";
+import { formatDay } from "@/lib/format-date";
 import { SiteLayout } from "@/components/SiteLayout";
 import { BookOpen, Clock, FileText, ArrowLeft } from "lucide-react";
 import ReactMarkdown from "react-markdown";
@@ -145,15 +146,11 @@ function ArticlePage() {
             </span>
             {article.word_count > 0 && (
               <span className="inline-flex items-center gap-1.5">
-                <FileText className="h-3.5 w-3.5" /> {article.word_count.toLocaleString()} words
+                <FileText className="h-3.5 w-3.5" /> {article.word_count.toLocaleString("en-IN")} words
               </span>
             )}
             <span>
-              {new Date(article.created_at).toLocaleDateString(undefined, {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
+              {formatDay(article.created_at)}
             </span>
           </div>
         </header>
