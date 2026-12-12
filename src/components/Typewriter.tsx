@@ -16,11 +16,13 @@ export function Typewriter({
   className = "",
 }: TypewriterProps) {
   const [index, setIndex] = useState(0);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(phrases[0] ?? "");
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
+    if (phrases.length === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const current = phrases[index % phrases.length];
+    if (!current) return;
     let delay = deleting ? deletingSpeed : typingSpeed;
 
     if (!deleting && text === current) {
@@ -42,7 +44,7 @@ export function Typewriter({
   }, [text, deleting, index, phrases, typingSpeed, deletingSpeed, pauseMs]);
 
   return (
-    <span className={className} aria-live="polite">
+    <span className={`inline-block min-w-[7rem] ${className}`} aria-label={phrases.join(", ")}>
       {text}
       <span className="inline-block w-[2px] h-[1em] align-[-0.15em] ml-1 bg-current animate-blink" />
     </span>

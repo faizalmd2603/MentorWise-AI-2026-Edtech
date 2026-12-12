@@ -154,14 +154,14 @@ function Hero() {
         <TryItBox source="home" className="mt-9 w-full max-w-3xl" />
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <button
+          <Button
             type="button"
             onClick={openTryIt}
-            className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_18px_40px_-18px_color-mix(in_oklab,var(--color-primary)_90%,transparent)] transition hover:-translate-y-0.5 hover:brightness-110"
+            className="group inline-flex h-auto items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_18px_40px_-18px_color-mix(in_oklab,var(--color-primary)_90%,transparent)] transition hover:-translate-y-0.5 hover:brightness-110"
           >
             Start free
             <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-          </button>
+          </Button>
           <Link
             to="/agents"
             className="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-6 py-3.5 text-sm font-semibold text-foreground backdrop-blur transition hover:-translate-y-0.5 hover:bg-secondary"
@@ -531,13 +531,13 @@ function CTA() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3 sm:justify-end">
-              <button
+              <Button
                 type="button"
                 onClick={openTryIt}
-                className="inline-flex items-center gap-2 rounded-full bg-background px-5 py-3 text-sm font-semibold text-foreground shadow-sm transition hover:-translate-y-0.5"
+                className="inline-flex h-auto items-center gap-2 rounded-full bg-background px-5 py-3 text-sm font-semibold text-foreground shadow-sm transition hover:-translate-y-0.5"
               >
                 Try a mentor now <ArrowRight className="h-4 w-4" />
-              </button>
+              </Button>
               <Link
                 to="/agents"
                 className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/30 bg-transparent px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-foreground/10"

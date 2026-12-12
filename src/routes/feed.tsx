@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { memo, useMemo } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
+import { NextSteps } from "@/components/NextSteps";
 import { listAnnouncements } from "@/lib/announcements.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { sanitizeAnnouncementHtml } from "@/lib/sanitize";
@@ -196,8 +197,11 @@ function FeedPage() {
             <Megaphone className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
             <p className="text-foreground font-medium">No announcements yet</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              When the founders post, you'll see it here — and get it by email.
+              No new posts right now. Sign in to receive announcements by email, or ask a mentor while you wait.
             </p>
+            <Link to="/auth" className="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+              <LogIn className="h-4 w-4" /> Sign in for updates
+            </Link>
           </div>
         ) : (
           <div className="grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
@@ -215,6 +219,7 @@ function FeedPage() {
           </div>
         )}
       </section>
+      <NextSteps from="feed" />
     </SiteLayout>
   );
 }

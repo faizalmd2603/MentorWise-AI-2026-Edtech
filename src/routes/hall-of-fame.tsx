@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
+import { NextSteps } from "@/components/NextSteps";
 import { Reveal } from "@/components/Reveal";
 import { Trophy, Sparkles, Award, Flag, FileText, Download, AudioLines } from "lucide-react";
 
@@ -518,6 +519,7 @@ function HallOfFame() {
           </p>
         </Reveal>
       </section>
+      <NextSteps from="hall-of-fame" />
     </SiteLayout>
   );
 }

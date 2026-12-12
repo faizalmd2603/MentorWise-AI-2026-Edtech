@@ -90,7 +90,8 @@ function Page() {
           "Free forever — the platform never charges students.",
         ]}
         faqs={FAQS}
-        updated="September 2026"
+        updated="December 2026"
+        example={{"title": "From a broad search to a focused application", "before": "I need any internship, anywhere.", "after": "I am looking for a part-time finance internship that fits my college timetable. I will compare eligibility, supervision and tasks before applying.", "note": "Example search plan. Always check the original listing, employer identity and current deadline."}}
       />
     </SiteLayout>
   );

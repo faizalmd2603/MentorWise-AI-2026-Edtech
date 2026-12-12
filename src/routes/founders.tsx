@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
+import { NextSteps } from "@/components/NextSteps";
 import founder from "@/assets/founder-faizal.jpeg.asset.json";
 import cofounder from "@/assets/cofounder-saif.jpeg.asset.json";
 import aqhib from "@/assets/aqhib.jpeg.asset.json";
@@ -332,6 +333,7 @@ function Founders() {
       </section>
 
       <CampusLeaders />
+      <NextSteps from="founders" />
     </SiteLayout>
   );
 }

@@ -88,7 +88,8 @@ function Page() {
           "One account covers resume, LinkedIn, internships, courses, projects and exam prep.",
         ]}
         faqs={FAQS}
-        updated="September 2026"
+        updated="December 2026"
+        example={{"title": "Use a marketplace and a mentor together", "before": "I found a listing but my application is generic.", "after": "I will note the required skills, ask the resume mentor to help describe my real project, then apply through the original listing.", "note": "Illustrative workflow. MentorWise AI helps with preparation; the employer makes hiring decisions."}}
       />
     </SiteLayout>
   );

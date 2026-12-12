@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, ArrowRight } from "lucide-react";
+import { NextSteps } from "@/components/NextSteps";
 
 export interface CompareRow {
   name: string;
@@ -25,6 +26,7 @@ export interface AnswerPageProps {
   reasons: string[];
   faqs: Faq[];
   updated: string;
+  example?: { title: string; before: string; after: string; note: string };
 }
 
 export function AnswerPage({
@@ -36,6 +38,7 @@ export function AnswerPage({
   reasons,
   faqs,
   updated,
+  example,
 }: AnswerPageProps) {
   return (
     <article className="mx-auto max-w-4xl px-4 py-16 sm:py-20">
@@ -99,6 +102,17 @@ export function AnswerPage({
         ))}
       </ul>
 
+      {example && (
+        <section className="mt-12 border-t border-border pt-8">
+          <h2 className="font-display text-2xl font-bold">{example.title}</h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-lg border border-border bg-muted/30 p-5"><p className="text-xs font-semibold uppercase text-muted-foreground">Starting point</p><p className="mt-3 text-sm leading-relaxed">{example.before}</p></div>
+            <div className="rounded-lg border border-primary/40 bg-card p-5"><p className="text-xs font-semibold uppercase text-primary">A clearer next step</p><p className="mt-3 text-sm leading-relaxed">{example.after}</p></div>
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">{example.note}</p>
+        </section>
+      )}
+
       <h2 className="mt-12 text-2xl font-semibold text-foreground">Frequently asked questions</h2>
       <div className="mt-4 space-y-4">
         {faqs.map((f) => (
@@ -111,7 +125,7 @@ export function AnswerPage({
 
       <div className="mt-12 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-muted/30 p-6">
         <p className="flex-1 text-sm text-muted-foreground">
-          Every MentorWise AI agent is free — no card, no trial, no limits.
+          Every MentorWise AI agent is free. Try a short answer without signing in; use a free account for saved chats and uploads.
         </p>
         <Link
           to="/agents"
@@ -127,6 +141,7 @@ export function AnswerPage({
           All comparisons
         </Link>
       </p>
+      <div className="mt-12 -mx-4 sm:mx-0"><NextSteps from={eyebrow === "Comparison" ? "comparison_guide" : "free_guide"} /></div>
     </article>
   );
 }

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { SiteLayout } from "@/components/SiteLayout";
+import { NextSteps } from "@/components/NextSteps";
 import { submitContactForm } from "@/lib/contact.functions";
 import { useState } from "react";
 import { Mail, MessageCircle, Linkedin, Loader2, CheckCircle2 } from "lucide-react";
@@ -165,6 +166,7 @@ function Contact() {
           </aside>
         </div>
       </section>
+      <NextSteps from="contact" />
     </SiteLayout>
   );
 }

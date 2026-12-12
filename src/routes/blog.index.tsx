@@ -3,7 +3,6 @@ import { SiteLayout } from "@/components/SiteLayout";
 import { BookOpen, Clock, ArrowRight } from "lucide-react";
 import {
   listPublishedArticles,
-  type ArticleSummary,
 } from "@/lib/articles.functions";
 
 const SITE = "https://mentorwiseai.store";
@@ -64,7 +63,10 @@ function truncate(s: string | null | undefined, n = 140) {
 }
 
 function BlogIndex() {
-  const articles = Route.useLoaderData() as ArticleSummary[];
+  const articles = [...Route.useLoaderData()].sort((a, b) => {
+    const relevant = /freshers|students|internship|interview|resume|linkedin|placement|certificate/i;
+    return Number(relevant.test(b.title)) - Number(relevant.test(a.title));
+  });
 
   return (
     <SiteLayout>

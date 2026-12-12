@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
+import { NextSteps } from "@/components/NextSteps";
 import { Sparkles, Search, Briefcase, GraduationCap, Globe, Zap, ArrowRight, CheckCircle } from "lucide-react";
 
 const SITE = "https://mentorwiseai.store";
@@ -212,6 +213,7 @@ function JobSearchSitesPage() {
           </div>
         </div>
       </section>
+      <NextSteps from="resources/job-search-sites" />
     </SiteLayout>
   );
 }

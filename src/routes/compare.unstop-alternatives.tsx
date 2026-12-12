@@ -99,7 +99,8 @@ function Page() {
           "Built and run by students at The New College (Autonomous), Chennai, so the advice fits the Indian hiring market.",
         ]}
         faqs={FAQS}
-        updated="September 2026"
+        updated="December 2026"
+        example={{"title": "A practical search beyond one platform", "before": "I only apply to the openings in one app.", "after": "I will also check employer career pages and my placement cell, track each application and tailor my resume to the role.", "note": "Illustrative workflow. Availability changes and no platform can guarantee an offer."}}
       />
     </SiteLayout>
   );

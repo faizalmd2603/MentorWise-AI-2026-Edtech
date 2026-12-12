@@ -95,7 +95,8 @@ function Page() {
           "No syllabus lock-in: practise for any company or role, in your own time.",
         ]}
         faqs={FAQS}
-        updated="September 2026"
+        updated="December 2026"
+        example={{"title": "Make interview preparation active", "before": "I watch interview videos but struggle to answer aloud.", "after": "I will practise one genuine STAR story, record my answer and ask for feedback on the action and result sections.", "note": "Illustrative practice plan. Check the employer's selection stages before choosing aptitude, coding or HR preparation."}}
       />
     </SiteLayout>
   );

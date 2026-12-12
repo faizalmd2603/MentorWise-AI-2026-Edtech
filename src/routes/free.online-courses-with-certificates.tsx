@@ -97,7 +97,8 @@ function Page() {
           "Free forever, for every student.",
         ]}
         faqs={FAQS}
-        updated="September 2026"
+        updated="December 2026"
+        example={{"title": "Choose a course for a skill, not a badge", "before": "I want as many free certificates as possible.", "after": "I want to learn Excel for a finance internship. I will check the syllabus and certificate fee, then build a sample expense tracker.", "note": "Example learning plan. Learning access and certificates can have different prices; verify current provider terms."}}
       />
     </SiteLayout>
   );

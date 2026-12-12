@@ -94,7 +94,8 @@ function Page() {
           "Free forever — no download fee, no watermark, no card.",
         ]}
         faqs={FAQS}
-        updated="September 2026"
+        updated="December 2026"
+        example={{"title": "A resume bullet, before and after", "before": "Helped with a college project.", "after": "Built an Excel expense tracker using sample data and presented the findings to my project group.", "note": "Illustrative example. Use only work you actually did; add numbers only when you can verify them."}}
       />
     </SiteLayout>
   );

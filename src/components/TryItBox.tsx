@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Loader2, Sparkles } from "lucide-react";
 import { AGENTS } from "@/lib/agents";
+import { Button } from "@/components/ui/button";
 import { tryAgent } from "@/lib/trial.functions";
 import { TRIAL_QUESTION_MAX, type TRIAL_AGENT_IDS } from "@/lib/trial";
 
@@ -41,7 +42,7 @@ export function TryItBox({ source, className = "" }: TryItBoxProps) {
   const [question, setQuestion] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [reply, setReply] = useState("");
-  const choice = CHOICES.find((c) => c.id === agentId) ?? CHOICES[0]!;
+  const choice = CHOICES.find((c) => c.id === agentId) ?? { id: "resume", label: "Resume", placeholder: "Ask a question about your resume" };
   const agent = AGENTS.find((a) => a.id === agentId);
 
   async function submit(event: FormEvent) {
@@ -64,7 +65,7 @@ export function TryItBox({ source, className = "" }: TryItBoxProps) {
   }
 
   return (
-    <div id="try" className={`try-box scroll-mt-28 rounded-[2rem] border border-primary/35 bg-card/80 p-5 text-left shadow-[0_40px_90px_-50px_color-mix(in_oklab,var(--color-primary)_80%,transparent)] backdrop-blur sm:p-7 ${className}`}>
+    <div id="try" className={`try-box scroll-mt-28 rounded-lg border border-primary/35 bg-card/80 p-5 text-left shadow-[0_40px_90px_-50px_color-mix(in_oklab,var(--color-primary)_80%,transparent)] backdrop-blur sm:p-7 ${className}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="inline-flex items-center gap-2 font-display text-lg font-bold">
           <Sparkles className="h-4 w-4 text-primary" /> Try a mentor now
@@ -74,15 +75,15 @@ export function TryItBox({ source, className = "" }: TryItBoxProps) {
 
       <div role="group" aria-label="Choose a mentor" className="mt-4 flex flex-wrap gap-2">
         {CHOICES.map((c) => (
-          <button
+          <Button variant="ghost"
             key={c.id}
             type="button"
             aria-pressed={c.id === agentId}
             onClick={() => { setAgentId(c.id); setStatus("idle"); setReply(""); }}
-            className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${c.id === agentId ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background/60 text-foreground hover:border-primary/50"}`}
+            className={`h-auto rounded-full border px-4 py-2 text-sm font-semibold transition ${c.id === agentId ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background/60 text-foreground hover:border-primary/50"}`}
           >
             {c.label}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -95,29 +96,29 @@ export function TryItBox({ source, className = "" }: TryItBoxProps) {
           maxLength={TRIAL_QUESTION_MAX}
           rows={3}
           placeholder={choice.placeholder}
-          className="w-full resize-none rounded-2xl border border-border bg-background/70 px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-hidden focus:ring-3 focus:ring-primary/25"
+          className="w-full resize-none rounded-lg border border-border bg-background/70 px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-hidden focus:ring-3 focus:ring-primary/25"
         />
         <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={() => setQuestion(EXAMPLES[agentId] ?? "")}
-            className="min-w-0 truncate text-left text-sm text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+            className="h-auto min-w-0 justify-start truncate px-0 text-left text-sm text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
           >
             Use an example
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost"
             type="submit"
             disabled={question.trim().length < 3 || status === "loading"}
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+            className="h-auto inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {status === "loading" ? <><Loader2 className="h-4 w-4 animate-spin" /> Thinking…</> : <>Get my answer <ArrowRight className="h-4 w-4" /></>}
-          </button>
+          </Button>
         </div>
       </form>
 
       <div aria-live="polite">
         {status === "done" && (
-          <div className="mt-5 rounded-2xl border border-border bg-background/60 p-4 sm:p-5">
+          <div className="mt-5 rounded-lg border border-border bg-background/60 p-4 sm:p-5">
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">{agent?.name ?? "Mentor"}</p>
             <Suspense fallback={<p className="whitespace-pre-wrap text-sm leading-relaxed">{reply}</p>}>
               <ChatMarkdown content={reply} />
@@ -135,7 +136,7 @@ export function TryItBox({ source, className = "" }: TryItBoxProps) {
           </div>
         )}
         {status === "limit" && (
-          <div className="mt-5 rounded-2xl border border-primary/30 bg-primary/5 p-4 text-sm">
+          <div className="mt-5 rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
             <p className="text-foreground">You've used today's free answers. Sign in to keep chatting — it's free, with no limit on mentors.</p>
             <Link
               to="/auth"

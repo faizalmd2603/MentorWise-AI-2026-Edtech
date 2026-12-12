@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
+import { NextSteps } from "@/components/NextSteps";
 import { faqJsonLd, type Faq } from "@/components/AnswerPage";
 
 const SITE = "https://mentorwiseai.store";
@@ -92,6 +93,7 @@ function FaqPage() {
           .
         </p>
       </div>
+      <NextSteps from="faq" />
     </SiteLayout>
   );
 }

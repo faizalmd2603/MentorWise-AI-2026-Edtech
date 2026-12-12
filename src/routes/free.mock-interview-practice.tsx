@@ -90,7 +90,8 @@ function Page() {
           "Free forever, no scheduling and no card.",
         ]}
         faqs={FAQS}
-        updated="September 2026"
+        updated="December 2026"
+        example={{"title": "An interview answer, made specific", "before": "I am hardworking and good at teamwork.", "after": "In a group assignment, I created a shared outline, agreed deadlines with teammates and checked the final presentation for consistency.", "note": "Illustrative example. Describe your own actions and what you learned, rather than memorising this answer."}}
       />
     </SiteLayout>
   );

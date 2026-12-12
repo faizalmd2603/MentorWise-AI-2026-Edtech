@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.next_step_clicked": {
+      "event_schema_version": 1,
+      "description": "A visitor follows a What to do next link at the end of a page.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object"
+      }
+    },
+    "project.signin_started": {
+      "event_schema_version": 1,
+      "description": "A visitor chooses to sign in after a sample answer or on a mentor page.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "type": "object"
+      }
+    },
+    "project.try_it_used": {
+      "event_schema_version": 1,
+      "description": "A visitor receives a complete free sample answer from a mentor.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "agent_id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "agent_id",
+          "source"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}
