@@ -85,30 +85,44 @@ export const Route = createFileRoute("/sitemap.xml")({
 
         // Add published blog articles from the database
         try {
-          const url = process.env.SUPABASE_URL;
-          const key = process.env.SUPABASE_PUBLISHABLE_KEY;
-          if (url && key) {
+          const url = process.env['SUPABASE_URL'];
+          const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
+          if (!url || !key) throw new Error("Sitemap content is temporarily unavailable");
+          {
             const sb = createClient<Database>(url, key, {
-              auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+              auth: { persistSession: false, autoRefreshToken: false },
+              global: { fetch: (input, init) => {
+                const headers = new Headers(init?.headers);
+                if (key.startsWith('sb_') && headers.get('Authorization') === `Bearer ${key}`) headers.delete('Authorization');
+                headers.set('apikey', key);
+                return fetch(input, { ...init, headers });
+              } },
             });
-            const { data } = await sb
+            let offset = 0;
+            while (true) {
+            const { data, error } = await sb
               .from("articles")
               .select("slug,updated_at")
               .eq("status", "published")
               .eq("language_code", "en")
-              .order("updated_at", { ascending: false })
-              .limit(1000);
+              .order("slug", { ascending: true })
+              .range(offset, offset + 499);
+            if (error) throw error;
+            if (!data?.length) break;
             for (const row of data ?? []) {
               entries.push({
                 path: `/blog/${row.slug}`,
                 changefreq: "monthly",
                 priority: "0.9",
-                lastmod: row.updated_at ? row.updated_at.slice(0, 10) : undefined,
+                ...(row.updated_at ? { lastmod: row.updated_at.slice(0, 10) } : {}),
               });
+            }
+            offset += data.length;
             }
           }
         } catch (err) {
           console.error("[sitemap] articles fetch failed", err);
+          return new Response("Sitemap is temporarily unavailable", { status: 503 });
         }
 
         // Auth-only routes are intentionally excluded from the sitemap:

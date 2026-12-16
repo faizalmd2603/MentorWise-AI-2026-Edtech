@@ -1,12 +1,17 @@
-# Roadmap (plan: .lovable/plan/mentorwise-ai-traffic-audit-and-redesign-plan-2026-12-10.md)
+# Roadmap
 
-- [ ] Step 1: free sample answers work on mentor pages (built, not browser-tested); TryItBox component built but NOT yet placed on the homepage; Start free and badge order unchanged
-- [ ] Step 2a: merge /resume /interview /internships /mentorlink into /free pages with redirects
-- [ ] Step 2b: mentor page titles, noindex auth/account, sitemap
-- [ ] Step 2c: next-step blocks; Events/Feed empty states
-- [ ] Step 2d: expand Free and Compare pages
-- [ ] Step 2e: 8 new blog posts
-- [ ] Step 2f: fix page error on load (React 418)
-- [ ] Step 3a: motion kit built (Tilt, MentorRing, PinnedSteps, ScrollRail, site-wide auto-reveal, page cross-fade) but NOT yet placed on the homepage; needs browser check
-- [ ] Step 3b: scroll reveal + transitions on all other pages
-- [ ] Step 4: events registered and emitted
+Approved traffic audit and redesign plan.
+
+- [x] Step 1: homepage try-it box, Start free focus, badges after the product; real sample answers checked on homepage and email mentor
+- [x] Step 2a: permanent redirects from Resume, Interview and Internships to fuller Free pages; MentorLink to the LinkedIn mentor
+- [x] Step 2b: search-led mentor titles, noindex sign-in/account, sitemap excludes old addresses and includes new articles
+- [x] Step 2c: next-step links on Core team, Contact, Events, Feed, Hall of Fame, FAQ and Job search sites; useful signed-out/empty states
+- [x] Step 2d: expanded Free and Compare hubs; worked examples and related links on all seven detailed guides
+- [x] Step 2e: eight new student/fresher blog posts in the existing article collection; older posts retained below relevant guides
+- [x] Step 2f: inspected recorded homepage React 418; no page crash reproduced on fresh desktop, tablet or phone checks; fixed locale-dependent dates and empty first-screen typewriter text
+- [x] Step 3a: homepage native-scroll parallax, mentor orbit, tilting tiles, pinned three-step section and progress rail; desktop/tablet/mobile and reduced motion checked
+- [x] Step 3b: shared one-time below-fold reveal and page transitions on SiteLayout pages
+- [x] Step 4: three custom events registered and schema-validated; try-it and next-step flows checked
+- [ ] Publish and review 14 days of visitor data (requires publishing and new visits; no traffic gain claimed)
+
+Scope notes: the centrepiece is on the next homepage section rather than crowded into the first screen; worked examples replace new screenshots on guide pages. No real past events invented. The one recorded historical React 418 has no confirmed root cause; fresh checks were clean. Independent review covered the final navigation and public article/sitemap follow-up only, with zero findings.

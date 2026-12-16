@@ -20,3 +20,8 @@
 - Rate-limit keys come only from the hosting edge address, never client-writable forwarding headers; admin invitations are deduplicated and capped per day.
 - The award trophy is a CSS 3D box (src/components/TrophyViewer.tsx): engraved texture only on the front and back faces, plain glass sides, and the globe drawn as a flat overlay above the box, because the globe must stay visible from every side without depth-sorting glitches.
 - Fonts are self-hosted through @fontsource-variable imports in src/styles.css with the heading and body files preloaded in __root.tsx, and the header uses a small logo asset, because an external font stylesheet and a full-size logo delayed the first paint; first-screen headline text must not start at opacity 0.
+- Public sample answers use an atomic server-side daily allowance, short output and no saved chat history, because signed-out trials must not expose private chats or create unlimited provider costs.
+- Shared motion uses native scrolling, transform-only parallax, one-time below-fold reveal and static reduced-motion fallbacks, because animation must preserve reading and navigation.
+- Public editorial content stays in the articles collection and its sitemap paginates public reads, because growing content must not inflate application bundles or silently disappear from discovery.
+- Public dates use the shared fixed-locale India-time formatter, because browser locale and time-zone differences must not change server-rendered text.
+- Keep permanent redirects for merged public pages and track onward links through the injected events global, because existing bookmarks and measurable visitor journeys must survive redesigns.
