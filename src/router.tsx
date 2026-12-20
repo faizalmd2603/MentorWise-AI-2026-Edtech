@@ -18,6 +18,9 @@ export const getRouter = () => {
     scrollRestoration: true,
     // Cross-fades between pages where the browser supports it; a no-op elsewhere.
     defaultViewTransition: true,
+    // Start loading a page as soon as a link is hovered or touched, so it opens without a wait.
+    defaultPreload: "intent",
+    defaultPreloadDelay: 40,
     defaultPreloadStaleTime: 0,
     ssr: { nonce },
   });

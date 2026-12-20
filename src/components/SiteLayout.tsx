@@ -2,6 +2,7 @@ import { useRef, type ReactNode } from "react";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 import { WhatsAppFab } from "./WhatsAppFab";
+import { AppTabBar } from "./AppTabBar";
 import { useAutoReveal } from "@/hooks/use-auto-reveal";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
@@ -19,6 +20,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <main ref={main} className="page-transition">{children}</main>
       <SiteFooter />
       <WhatsAppFab />
+      <AppTabBar />
     </div>
   );
 }

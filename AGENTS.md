@@ -25,3 +25,4 @@
 - Public editorial content stays in the articles collection and its sitemap paginates public reads, because growing content must not inflate application bundles or silently disappear from discovery.
 - Public dates use the shared fixed-locale India-time formatter, because browser locale and time-zone differences must not change server-rendered text.
 - Keep permanent redirects for merged public pages and track onward links through the injected events global, because existing bookmarks and measurable visitor journeys must survive redesigns.
+- The home-screen app is manifest-only with no service worker: icons and iPhone launch screens live under public/app, and app-only chrome such as the bottom tabs is switched on purely by the display-mode: standalone media query, because server and browser must render the same markup and previews must never serve stale cached pages.

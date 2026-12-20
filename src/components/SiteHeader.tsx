@@ -25,8 +25,8 @@ export function SiteHeader() {
   const authed = isReady && !!user;
 
   return (
-    <header className="sticky top-0 z-50 w-full">
-      <div className="glass-strong border-b border-border/60">
+    <header className="site-header sticky top-0 z-50 w-full">
+      <div className="safe-top glass-strong border-b border-border/60">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
           <Link to="/" className="group flex shrink-0 items-center gap-3">
             <div className="relative h-10 w-10 overflow-hidden rounded-xl ring-1 ring-border">
