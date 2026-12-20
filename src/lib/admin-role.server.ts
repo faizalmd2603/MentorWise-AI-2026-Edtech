@@ -1,5 +1,7 @@
 // Admin access is decided by the caller's CURRENT role row, never by an
-// email allow-list, so removing the role revokes access immediately.
+// email allow-list, so removing the role revokes access immediately. The
+// database's has_role also answers false for a suspended account, so a
+// suspended admin loses access even while an old session is still valid.
 type RoleClient = {
   rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" }) => PromiseLike<{ data: unknown; error: unknown }>;
 };
