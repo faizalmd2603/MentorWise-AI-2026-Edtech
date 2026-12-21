@@ -5,6 +5,8 @@ import { SiteLayout } from "@/components/SiteLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { requestEmailOtp, verifyEmailOtp } from "@/lib/auth-otp.functions";
 import { useAuthReady } from "@/hooks/use-auth-ready";
+import { GoogleButton } from "@/components/GoogleButton";
+import { signInErrorMessage } from "@/lib/after-signin";
 import { Mail, ShieldCheck, Loader2, Lock, UserPlus, LogIn } from "lucide-react";
 
 const SITE = "https://mentorwiseai.store";
@@ -79,7 +81,7 @@ function AuthPage() {
       if (err) throw new Error(err.message);
       navigate({ to: "/account" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not sign in.");
+      setError(signInErrorMessage(err, "Could not sign in."));
     } finally {
       setLoading(false);
     }
@@ -140,7 +142,7 @@ function AuthPage() {
         setMode("signin");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not sign up.");
+      setError(signInErrorMessage(err, "Could not sign up."));
     } finally {
       setLoading(false);
     }
@@ -156,7 +158,7 @@ function AuthPage() {
       setOtpStep("code");
       setInfo("We emailed you a 6-digit code. It expires in 10 minutes.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send code.");
+      setError(signInErrorMessage(err, "Could not send code."));
     } finally {
       setLoading(false);
     }
@@ -177,7 +179,7 @@ function AuthPage() {
       if (vErr) throw new Error(vErr.message);
       navigate({ to: "/account" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not verify code.");
+      setError(signInErrorMessage(err, "Could not verify code."));
     } finally {
       setLoading(false);
     }
@@ -230,7 +232,7 @@ function AuthPage() {
           )}
 
           {error && (
-            <div className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+            <div className="mb-4 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-foreground" role="alert">
               {error}
             </div>
           )}
@@ -238,6 +240,15 @@ function AuthPage() {
             <div className="mb-4 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">
               {info}
             </div>
+          )}
+
+          {mode !== "otp" && (
+            <>
+              <GoogleButton onError={setError} />
+              <div className="my-4 flex items-center gap-3 text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
+                <div className="h-px flex-1 bg-border" /> or use email <div className="h-px flex-1 bg-border" />
+              </div>
+            </>
           )}
 
           {mode === "signin" && (

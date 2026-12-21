@@ -674,6 +674,9 @@ html { scroll-behavior: smooth; }
   transition: opacity .8s cubic-bezier(.4,0,.2,1) var(--ar-delay, 0ms), transform 1.05s cubic-bezier(.16,1,.3,1) var(--ar-delay, 0ms);
 }
 [data-ar="wait"] { opacity: 0; transform: translate3d(0, 28px, 0) scale(.99); }
+[data-ar="wait"][data-ar-from="left"] { transform: translate3d(-34px, 0, 0); }
+[data-ar="wait"][data-ar-from="right"] { transform: translate3d(34px, 0, 0); }
+[data-ar="wait"][data-ar-from="zoom"] { transform: scale(.93); }
 
 .tilt {
   transform: perspective(1000px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg)) translateY(var(--tilt-lift, 0px));
@@ -842,11 +845,12 @@ html { scroll-behavior: smooth; }
   ::view-transition-old(site-header), ::view-transition-new(site-header),
   ::view-transition-old(app-tabbar), ::view-transition-new(app-tabbar) { animation: none; }
   ::view-transition-old(site-header), ::view-transition-old(app-tabbar) { display: none; }
-  ::view-transition-old(root) { animation: vt-out .18s var(--ease-soft) both; }
-  ::view-transition-new(root) { animation: vt-in .46s var(--ease-glide) both; }
+  /* Short on purpose: the old page is gone in a blink so the new one never feels held back. */
+  ::view-transition-old(root) { animation: vt-out .11s var(--ease-soft) both; }
+  ::view-transition-new(root) { animation: vt-in .3s var(--ease-glide) both; }
 }
 @keyframes vt-out { to { opacity: 0; transform: translate3d(0, -8px, 0); } }
-@keyframes vt-in { from { opacity: 0; transform: translate3d(0, 16px, 0); } }
+@keyframes vt-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
 
 /* ---------------------------------------------------------------------------
    Smoothness: shared easing, press feedback, anchor offsets and a loading line.
@@ -938,7 +942,95 @@ body {
   .app-fab { bottom: calc(var(--app-tabbar-height) + .75rem); }
 }
 
+/* ---------------------------------------------------------------------------
+   Shared page motion: progress line, depth layers, first-screen entrance,
+   drifting headings and the closing mentor band. Used by every page.
+   --------------------------------------------------------------------------- */
+.page-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 70;
+  height: 2px;
+  pointer-events: none;
+}
+.page-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--color-primary) 40%, transparent), var(--color-primary));
+  transform: scaleX(0);
+  transform-origin: left;
+  will-change: transform;
+}
+.page-depth {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+}
+.page-depth-far {
+  left: -12vw;
+  top: 55vh;
+  width: 46vw;
+  height: 46vw;
+  background: radial-gradient(circle, color-mix(in oklab, var(--color-primary) 13%, transparent), transparent 68%);
+}
+.page-depth-near {
+  right: -10vw;
+  top: 120vh;
+  width: 34vw;
+  height: 34vw;
+  background: radial-gradient(circle, color-mix(in oklab, var(--color-primary) 16%, transparent), transparent 66%);
+}
+.google-button {
+  border: 1px solid #8E918F;
+  background: #131314;
+  color: #E3E3E3;
+}
+.google-button:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* First screen of inner pages: slides into place, never starts hidden. */
+  main[data-page="showcase"] > section:first-child h1,
+  main[data-page="showcase"] > section:first-child .pill { animation: rise-in .7s var(--ease-glide) both; }
+  main[data-page="showcase"] > section:first-child h1 + p { animation: rise-in .9s var(--ease-glide) both; }
+
+  /* Cards lift toward the pointer on devices that have one. */
+  @media (hover: hover) {
+    main :where(.glass, .bento-card, article.rounded-2xl, article.rounded-3xl) {
+      transition: translate .45s var(--ease-glide), box-shadow .45s var(--ease-soft), opacity .8s cubic-bezier(.4,0,.2,1) var(--ar-delay, 0ms), transform 1.05s var(--ease-glide) var(--ar-delay, 0ms);
+    }
+    main :where(.glass, .bento-card, article.rounded-2xl, article.rounded-3xl):hover {
+      translate: 0 -4px;
+      box-shadow: 0 28px 60px -34px color-mix(in oklab, var(--color-primary) 75%, transparent);
+    }
+  }
+
+  /* Scroll-linked drift where the browser can run it off the main thread. */
+  @supports (animation-timeline: view()) {
+    main[data-page="showcase"] h2 {
+      animation: drift-through linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    [data-hero-exit] h1 {
+      animation: hero-leave linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    main[data-page="showcase"] > section:first-child[data-hero-exit] h1 {
+      animation: rise-in .7s var(--ease-glide) both, hero-leave linear both;
+      animation-timeline: auto, view();
+      animation-range: normal, exit 0% exit 100%;
+    }
+  }
+}
+@keyframes drift-through { from { translate: 0 14px; } to { translate: 0 -14px; } }
+@keyframes hero-leave { to { translate: 0 -36px; opacity: .2; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .headline-track, .headline-track-reverse { animation: none; }
+  .mentor-ribbon .headline-track { flex-wrap: wrap; width: auto; }
+  .mentor-ribbon [aria-hidden="true"] { display: none; }
+  [data-ar] { transition: none; }
+  [data-ar="wait"] { opacity: 1; transform: none; }
   .reveal { opacity: 1; filter: none; transform: none; transition: none; }
   .tilt { transform: none; }
   .page-transition { animation: none; }

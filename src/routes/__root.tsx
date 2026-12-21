@@ -15,6 +15,7 @@ import headingFont from "@fontsource-variable/outfit/files/outfit-latin-wght-nor
 import bodyFont from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { NavProgress } from "../components/NavProgress";
+import { AuthReturn } from "../components/AuthReturn";
 
 function NotFoundComponent() {
   return (
@@ -343,6 +344,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <NavProgress />
+      <AuthReturn />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>

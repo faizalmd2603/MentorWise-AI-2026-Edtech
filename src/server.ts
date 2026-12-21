@@ -38,6 +38,11 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   });
 }
 
+// Read per request: the address is only present once the worker has its environment.
+function backendUrl(): string | undefined {
+  return process.env["SUPABASE_URL"] ?? (import.meta.env["VITE_SUPABASE_URL"] as string | undefined);
+}
+
 export default {
   async fetch(request: Request) {
     const nonce = crypto.randomUUID().replaceAll('-', '');
@@ -53,13 +58,13 @@ export default {
       const securedRequest = new Request(request.url, init);
       const handler = await getServerEntry();
       const response = await handler.fetch(securedRequest);
-      return protectResponse(await normalizeCatastrophicSsrResponse(response), nonce, import.meta.env.DEV);
+      return protectResponse(await normalizeCatastrophicSsrResponse(response), nonce, import.meta.env.DEV, backendUrl());
     } catch (error) {
       console.error(error);
       return protectResponse(new Response(renderErrorPage(), {
         status: 500,
         headers: { "content-type": "text/html; charset=utf-8" },
-      }), nonce, import.meta.env.DEV);
+      }), nonce, import.meta.env.DEV, backendUrl());
     }
   },
 };

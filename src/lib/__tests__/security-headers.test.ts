@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { protectResponse, securityHeaders } from '../security-headers';
+import { backendSources, protectResponse, securityHeaders } from '../security-headers';
 
 const nonce = '0123456789abcdef0123456789abcdef';
 describe('browser security protections', () => {
@@ -25,6 +25,18 @@ describe('browser security protections', () => {
     expect(result.status).toBe(302);
     expect(result.headers.get('location')).toBe('/auth');
     expect(result.headers.get('set-cookie')).toBe('test=value; Secure; HttpOnly');
+  });
+  it('lets the browser reach the sign-in backend, on its hosted address and its configured one', () => {
+    const connect = (url?: string) => securityHeaders(nonce, false, url)['Content-Security-Policy'].split('; ').find(d => d.startsWith('connect-src '))!;
+    expect(connect()).toContain('https://*.lovable.cloud');
+    expect(connect()).toContain('wss://*.lovable.cloud');
+    expect(connect('https://data.example.org')).toContain('https://data.example.org wss://data.example.org');
+  });
+  it('never widens the policy from a malformed backend address', () => {
+    expect(backendSources('http://insecure.example.org')).toEqual([]);
+    expect(backendSources("https://x.example.org; script-src *")).toEqual([]);
+    expect(backendSources('not a url')).toEqual([]);
+    expect(backendSources(undefined)).toEqual([]);
   });
   it('rejects caller-controlled invalid nonce values', () => {
     expect(() => securityHeaders("'; script-src *")).toThrow('Invalid CSP nonce');

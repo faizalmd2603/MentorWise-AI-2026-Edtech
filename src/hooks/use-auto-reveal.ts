@@ -32,8 +32,14 @@ export function useAutoReveal(root: RefObject<HTMLElement | null>) {
     );
     const marked: HTMLElement[] = [];
     el.querySelectorAll<HTMLElement>(TARGETS).forEach((node, index) => {
-      if (node.closest(".reveal, [data-ar], .pinned-steps, .mentor-ring, .trophy-viewer")) return;
+      if (node.closest(".reveal, [data-ar], [data-no-ar], .pinned-steps, .mentor-ring, .trophy-viewer")) return;
       if (node.getBoundingClientRect().top < fold) return;
+      // Headings glide in from the side, pictures grow in, cards rise; neighbours alternate so a row fans in.
+      const from = node.matches("h2") ? "left"
+        : node.matches("img, figure, picture") || node.querySelector(":scope > img:first-child") ? "zoom"
+        : node.parentElement?.matches(".grid") ? (["up", "left", "right"] as const)[index % 3]!
+        : "up";
+      node.dataset["arFrom"] = from;
       node.dataset["ar"] = "wait";
       node.style.setProperty("--ar-delay", `${(index % 4) * 70}ms`);
       marked.push(node);

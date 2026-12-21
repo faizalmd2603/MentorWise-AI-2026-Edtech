@@ -16,6 +16,8 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // Jump to the top of the next page at once; a smooth scroll here made every page change feel slow.
+    scrollRestorationBehavior: "instant",
     // Cross-fades between pages where the browser supports it; a no-op elsewhere.
     defaultViewTransition: true,
     // Start loading a page as soon as a link is hovered or touched, so it opens without a wait.

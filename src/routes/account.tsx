@@ -1,10 +1,11 @@
+import { GoogleButton } from "@/components/GoogleButton";
+import { signInErrorMessage } from "@/lib/after-signin";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SiteLayout } from "@/components/SiteLayout";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { useAuthReady } from "@/hooks/use-auth-ready";
 import { getMyProfile, updateMyProfile } from "@/lib/profile.functions";
 import {
@@ -90,18 +91,8 @@ function AuthPanel() {
         setInfo("Check your email to confirm your account, then sign in.");
       }
     } catch (e: any) {
-      setError(e?.message ?? "Something went wrong");
+      setError(signInErrorMessage(e, "Something went wrong. Please try again."));
     } finally { setLoading(false); }
-  }
-
-  async function google() {
-    setError(null);
-    try {
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
-      });
-      if (result.error) throw result.error;
-    } catch (e: any) { setError(e?.message ?? "Google sign-in failed"); }
   }
 
   return (
@@ -158,10 +149,7 @@ function AuthPanel() {
           <div className="h-px flex-1 bg-border" /> or <div className="h-px flex-1 bg-border" />
         </div>
 
-        <button onClick={google} className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition hover:bg-secondary">
-          <svg viewBox="0 0 24 24" className="h-4 w-4"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.26-1.63 3.7-5.5 3.7-3.31 0-6-2.74-6-6.1s2.69-6.1 6-6.1c1.88 0 3.14.8 3.86 1.49l2.63-2.53C16.87 2.86 14.63 2 12 2 6.98 2 3 6.02 3 11s3.98 9 9 9c5.19 0 8.62-3.65 8.62-8.79 0-.59-.06-1.04-.14-1.51z"/></svg>
-          Continue with Google
-        </button>
+<GoogleButton onError={setError} />
 
         <p className="mt-4 text-center text-[11px] text-muted-foreground">
           By continuing you agree to our <Link to="/about" className="underline">terms</Link>.
