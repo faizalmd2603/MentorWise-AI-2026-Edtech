@@ -979,6 +979,7 @@ body {
   height: 34vw;
   background: radial-gradient(circle, color-mix(in oklab, var(--color-primary) 16%, transparent), transparent 66%);
 }
+.mentor-ribbon[data-paused="true"] .headline-track { animation-play-state: paused; }
 .google-button {
   border: 1px solid #8E918F;
   background: #131314;
@@ -1027,6 +1028,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .headline-track, .headline-track-reverse { animation: none; }
+  .mentor-ribbon .ribbon-control { display: none; }
   .mentor-ribbon .headline-track { flex-wrap: wrap; width: auto; }
   .mentor-ribbon [aria-hidden="true"] { display: none; }
   [data-ar] { transition: none; }

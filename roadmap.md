@@ -15,3 +15,10 @@ Approved traffic audit and redesign plan.
 - [ ] Publish and review 14 days of visitor data (requires publishing and new visits; no traffic gain claimed)
 
 Scope notes: the centrepiece is on the next homepage section rather than crowded into the first screen; worked examples replace new screenshots on guide pages. No real past events invented. The one recorded historical React 418 has no confirmed root cause; fresh checks were clean. Independent review covered the final navigation and public article/sitemap follow-up only, with zero findings.
+
+## Final sign-in and motion iteration
+- [x] Correct the production connection policy for Lovable Cloud; email and Google methods confirmed enabled.
+- [x] Share Google sign-in on both account and auth screens and preserve an account destination across Google redirects.
+- [x] Shorter page changes, immediate scroll restoration, shared parallax layers and progress, varied one-time reveals and pauseable mentor bands.
+- [x] Desktop/mobile page motion, pause controls, reduced-motion fallback and page navigation checked; email reaches the real service under enforced CSP. All 29 tests passed, independent review clean, sitemap verified with 45 public URLs and accepted by Google.
+- [ ] Real Google account selection and a confirmed email signup/sign-in require the owner's account; no credentials available for those checks.

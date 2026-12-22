@@ -26,3 +26,4 @@
 - Public dates use the shared fixed-locale India-time formatter, because browser locale and time-zone differences must not change server-rendered text.
 - Keep permanent redirects for merged public pages and track onward links through the injected events global, because existing bookmarks and measurable visitor journeys must survive redesigns.
 - The home-screen app is manifest-only with no service worker: icons and iPhone launch screens live under public/app, and app-only chrome such as the bottom tabs is switched on purely by the display-mode: standalone media query, because server and browser must render the same markup and previews must never serve stale cached pages.
+- The browser connection policy includes the configured Lovable Cloud HTTPS and WSS origins, because email sign-in and Google session completion use the same browser backend connection as saved data.

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { rememberReturnPath, signInErrorMessage, takeReturnPath } from "@/lib/after-signin";
 
@@ -17,6 +18,9 @@ export function GoogleButton({ onError, className = "" }: { onError: (message: s
       const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
       if (result.error) throw result.error;
       if (result.redirected) return;
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      if (!data.session) throw new Error("Google returned without a session. Please try again.");
       takeReturnPath();
       navigate({ to: "/account" });
     } catch (error) {
