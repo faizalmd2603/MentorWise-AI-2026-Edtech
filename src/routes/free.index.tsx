@@ -30,6 +30,11 @@ const PAGES = [
     title: "Free online courses with certificates",
     blurb: "Certifications that are actually free — Google, Microsoft Learn, NPTEL, AWS and more.",
   },
+  {
+    to: "/free/online-safety" as const,
+    title: "Free cyber safety tools",
+    blurb: "Check a job offer for scam signs, test a suspicious link and see if your password has leaked.",
+  },
 ];
 
 export const Route = createFileRoute("/free/")({

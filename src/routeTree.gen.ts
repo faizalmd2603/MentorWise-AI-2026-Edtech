@@ -45,6 +45,7 @@ import { Route as FreeIndexRouteImport } from './routes/free.index'
 import { Route as FreeInternshipsForStudentsRouteImport } from './routes/free.internships-for-students'
 import { Route as FreeMockInterviewPracticeRouteImport } from './routes/free.mock-interview-practice'
 import { Route as FreeOnlineCoursesWithCertificatesRouteImport } from './routes/free.online-courses-with-certificates'
+import { Route as FreeOnlineSafetyRouteImport } from './routes/free.online-safety'
 import { Route as FreeResumeBuilderRouteImport } from './routes/free.resume-builder'
 import { Route as ResourcesJobSearchSitesRouteImport } from './routes/resources.job-search-sites'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
@@ -239,6 +240,11 @@ const FreeOnlineCoursesWithCertificatesRoute =
     path: '/free/online-courses-with-certificates',
     getParentRoute: () => rootRouteImport,
   } as any)
+const FreeOnlineSafetyRoute = FreeOnlineSafetyRouteImport.update({
+  id: '/free/online-safety',
+  path: '/free/online-safety',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FreeResumeBuilderRoute = FreeResumeBuilderRouteImport.update({
   id: '/free/resume-builder',
   path: '/free/resume-builder',
@@ -303,6 +309,7 @@ export interface FileRoutesByFullPath {
   '/free/internships-for-students': typeof FreeInternshipsForStudentsRoute
   '/free/mock-interview-practice': typeof FreeMockInterviewPracticeRoute
   '/free/online-courses-with-certificates': typeof FreeOnlineCoursesWithCertificatesRoute
+  '/free/online-safety': typeof FreeOnlineSafetyRoute
   '/free/resume-builder': typeof FreeResumeBuilderRoute
   '/resources/job-search-sites': typeof ResourcesJobSearchSitesRoute
   '/admin/': typeof AdminIndexRoute
@@ -347,6 +354,7 @@ export interface FileRoutesByTo {
   '/free/internships-for-students': typeof FreeInternshipsForStudentsRoute
   '/free/mock-interview-practice': typeof FreeMockInterviewPracticeRoute
   '/free/online-courses-with-certificates': typeof FreeOnlineCoursesWithCertificatesRoute
+  '/free/online-safety': typeof FreeOnlineSafetyRoute
   '/free/resume-builder': typeof FreeResumeBuilderRoute
   '/resources/job-search-sites': typeof ResourcesJobSearchSitesRoute
   '/admin': typeof AdminIndexRoute
@@ -392,6 +400,7 @@ export interface FileRoutesById {
   '/free/internships-for-students': typeof FreeInternshipsForStudentsRoute
   '/free/mock-interview-practice': typeof FreeMockInterviewPracticeRoute
   '/free/online-courses-with-certificates': typeof FreeOnlineCoursesWithCertificatesRoute
+  '/free/online-safety': typeof FreeOnlineSafetyRoute
   '/free/resume-builder': typeof FreeResumeBuilderRoute
   '/resources/job-search-sites': typeof ResourcesJobSearchSitesRoute
   '/admin/': typeof AdminIndexRoute
@@ -438,6 +447,7 @@ export interface FileRouteTypes {
     | '/free/internships-for-students'
     | '/free/mock-interview-practice'
     | '/free/online-courses-with-certificates'
+    | '/free/online-safety'
     | '/free/resume-builder'
     | '/resources/job-search-sites'
     | '/admin/'
@@ -482,6 +492,7 @@ export interface FileRouteTypes {
     | '/free/internships-for-students'
     | '/free/mock-interview-practice'
     | '/free/online-courses-with-certificates'
+    | '/free/online-safety'
     | '/free/resume-builder'
     | '/resources/job-search-sites'
     | '/admin'
@@ -526,6 +537,7 @@ export interface FileRouteTypes {
     | '/free/internships-for-students'
     | '/free/mock-interview-practice'
     | '/free/online-courses-with-certificates'
+    | '/free/online-safety'
     | '/free/resume-builder'
     | '/resources/job-search-sites'
     | '/admin/'
@@ -570,6 +582,7 @@ export interface RootRouteChildren {
   FreeInternshipsForStudentsRoute: typeof FreeInternshipsForStudentsRoute
   FreeMockInterviewPracticeRoute: typeof FreeMockInterviewPracticeRoute
   FreeOnlineCoursesWithCertificatesRoute: typeof FreeOnlineCoursesWithCertificatesRoute
+  FreeOnlineSafetyRoute: typeof FreeOnlineSafetyRoute
   FreeResumeBuilderRoute: typeof FreeResumeBuilderRoute
   ResourcesJobSearchSitesRoute: typeof ResourcesJobSearchSitesRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -838,6 +851,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FreeOnlineCoursesWithCertificatesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/free/online-safety': {
+      id: '/free/online-safety'
+      path: '/free/online-safety'
+      fullPath: '/free/online-safety'
+      preLoaderRoute: typeof FreeOnlineSafetyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/free/resume-builder': {
       id: '/free/resume-builder'
       path: '/free/resume-builder'
@@ -925,6 +945,7 @@ const rootRouteChildren: RootRouteChildren = {
   FreeMockInterviewPracticeRoute: FreeMockInterviewPracticeRoute,
   FreeOnlineCoursesWithCertificatesRoute:
     FreeOnlineCoursesWithCertificatesRoute,
+  FreeOnlineSafetyRoute: FreeOnlineSafetyRoute,
   FreeResumeBuilderRoute: FreeResumeBuilderRoute,
   ResourcesJobSearchSitesRoute: ResourcesJobSearchSitesRoute,
   AdminIndexRoute: AdminIndexRoute,

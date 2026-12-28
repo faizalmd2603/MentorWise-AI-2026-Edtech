@@ -22,3 +22,9 @@ Scope notes: the centrepiece is on the next homepage section rather than crowded
 - [x] Shorter page changes, immediate scroll restoration, shared parallax layers and progress, varied one-time reveals and pauseable mentor bands.
 - [x] Desktop/mobile page motion, pause controls, reduced-motion fallback and page navigation checked; email reaches the real service under enforced CSP. All 29 tests passed, independent review clean, sitemap verified with 45 public URLs and accepted by Google.
 - [ ] Real Google account selection and a confirmed email signup/sign-in require the owner's account; no credentials available for those checks.
+
+## Cyber safety tools and hardening pass
+- [x] Free "Stay safe online" page with job offer, link and password checkers and a password generator; linked from Free tools, footer and sitemap; checked on desktop and phone sizes
+- [x] Security review: access rules for resumes, chats and profiles confirmed owner-only; leaked-password check switched on for sign-up; unused font origins removed from the browser policy; two vulnerable packages updated; quick and deep scans report no findings
+- [ ] One package warning (domutils, used only to build our own emails) has no compatible fixed version yet
+- [ ] Per-account limits on signed-in AI tools are not built: the backend has no standard limiter; needs the owner's go-ahead for a custom one
