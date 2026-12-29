@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { sanitizeAnnouncementHtml, htmlToPlainText } from "./sanitize";
-import { assertCurrentAdmin, isCurrentAdmin } from "./admin-role.server";
+import { assertPermission, currentRole, logAdminAction } from "./admin-role.server";
 import { announcementImagePaths } from "./announcement-images";
 
 export const listAnnouncements = createServerFn({ method: "GET" }).handler(
@@ -31,15 +31,23 @@ export const createAnnouncement = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    await assertCurrentAdmin(context.supabase, context.userId);
+    await assertPermission(context, "announcements.manage");
     const email = context.claims.email?.toLowerCase();
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const authorName =
-      email === "mentorwiseaiedtech@gmail.com"
-        ? "Mohammed Faizal. M (Founder & CEO)"
-        : "Saif Ahmed. Z (Co-Founder)";
+    let authorName = "MentorWise AI team";
+    if (email === "mentorwiseaiedtech@gmail.com") authorName = "Mohammed Faizal. M (Founder & CEO)";
+    else if (email === "saifahmedmentorwise@gmail.com") authorName = "Saif Ahmed. Z (Co-Founder)";
+    else {
+      const { data: prof } = await supabaseAdmin
+        .from("profiles")
+        .select("full_name, display_name")
+        .eq("id", context.userId)
+        .maybeSingle();
+      const name = prof?.display_name || prof?.full_name;
+      if (name) authorName = `${name} (MentorWise AI team)`;
+    }
 
     const safeHtml = sanitizeAnnouncementHtml(data.bodyHtml);
     const plainBody = htmlToPlainText(safeHtml).slice(0, 8000);
@@ -60,6 +68,7 @@ export const createAnnouncement = createServerFn({ method: "POST" })
     // Fan-out emails to all registered members (don't block the response on it)
     void broadcastAnnouncement(ins.id, ins.title, safeHtml, authorName);
 
+    await logAdminAction(context, "announcement published", ins.title);
     return { announcement: ins };
   });
 
@@ -103,7 +112,7 @@ export const deleteAnnouncement = createServerFn({ method: "POST" })
     z.object({ id: z.string().uuid() }).parse(d),
   )
   .handler(async ({ data, context }) => {
-    await assertCurrentAdmin(context.supabase, context.userId);
+    await assertPermission(context, "announcements.manage");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: existing } = await supabaseAdmin
       .from("announcements")
@@ -134,6 +143,7 @@ export const deleteAnnouncement = createServerFn({ method: "POST" })
         if (rmErr) console.error("Could not remove announcement images", rmErr.message);
       }
     }
+    await logAdminAction(context, "announcement deleted", data.id);
     return { ok: true };
   });
 
@@ -144,6 +154,6 @@ export const getMe = createServerFn({ method: "GET" })
     return {
       userId: context.userId,
       email,
-      isAdmin: await isCurrentAdmin(context.supabase, context.userId),
+      isAdmin: (await currentRole(context.supabase, context.userId)) === "admin",
     };
   });

@@ -17,15 +17,15 @@ export function securityHeaders(nonce: string, development = false, backendUrl?:
   const backend = ["https://*.lovable.cloud", "wss://*.lovable.cloud", ...backendSources(backendUrl)].join(" ");
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' https://www.googletagmanager.com https://www.google-analytics.com https://static.cloudflareinsights.com`,
+    `script-src 'self' 'nonce-${nonce}' https://www.googletagmanager.com https://www.google-analytics.com https://static.cloudflareinsights.com https://challenges.cloudflare.com`,
     "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self' data:",
     "img-src 'self' https: data: blob:",
-    `connect-src 'self' ${backend} https://oauth.lovable.app https://*.supabase.co wss://*.supabase.co https://api.elevenlabs.io wss://api.elevenlabs.io https://*.elevenlabs.io wss://*.elevenlabs.io https://*.livekit.cloud wss://*.livekit.cloud https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://cloud-auth.lovable.dev https://api.pwnedpasswords.com`,
+    `connect-src 'self' ${backend} https://oauth.lovable.app https://*.supabase.co wss://*.supabase.co https://api.elevenlabs.io wss://api.elevenlabs.io https://*.elevenlabs.io wss://*.elevenlabs.io https://*.livekit.cloud wss://*.livekit.cloud https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://cloud-auth.lovable.dev https://api.pwnedpasswords.com https://challenges.cloudflare.com`,
     "media-src 'self' https: blob:",
     "worker-src 'self' blob:",
-    "frame-src 'self' https://accounts.google.com https://meet.google.com https://www.youtube.com https://www.youtube-nocookie.com",
+    "frame-src 'self' https://challenges.cloudflare.com https://accounts.google.com https://meet.google.com https://www.youtube.com https://www.youtube-nocookie.com",
     "frame-ancestors 'self' https://lovable.dev https://*.lovable.dev",
     "object-src 'none'",
     "base-uri 'self'",

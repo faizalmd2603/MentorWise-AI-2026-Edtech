@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { assertCurrentAdmin } from "./admin-role.server";
+import { assertPermission } from "./admin-role.server";
 
 // Admin-only: upload an image (base64 data URL) to the private bucket and
 // return a long-lived signed URL the public feed can render.
@@ -22,7 +22,7 @@ export const uploadAnnouncementImage = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    await assertCurrentAdmin(context.supabase, context.userId);
+    await assertPermission(context, "announcements.manage");
 
     const match = data.dataUrl.match(/^data:(image\/[a-z]+);base64,(.+)$/i);
     if (!match) throw new Error("Invalid image data");

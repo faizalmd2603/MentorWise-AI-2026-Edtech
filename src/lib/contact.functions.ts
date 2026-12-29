@@ -8,6 +8,7 @@ const ContactInput = z.object({
   email: z.string().trim().email().max(254),
   occupation: z.string().trim().min(1).max(120),
   query: z.string().trim().min(5).max(10000),
+  botToken: z.string().max(4096).optional(),
 });
 
 function b64url(s: string) {
@@ -165,6 +166,8 @@ async function enforceContactRateLimit(): Promise<void> {
     const started = new Date(row.window_start).getTime();
     if (now.getTime() - started < WINDOW_MS) {
       if (row.count >= LIMIT) {
+        const { logSecurityEvent } = await import("./security-log.server");
+        await logSecurityEvent({ kind: "rate_limited", severity: "warn", detail: { tool: "contact form" } });
         throw new Error("Too many requests. Please try again later.");
       }
       await supabaseAdmin
@@ -188,6 +191,10 @@ export const submitContactForm = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => ContactInput.parse(input))
   .handler(async ({ data }) => {
     await enforceContactRateLimit();
+    const { passesBotCheck } = await import("./security-log.server");
+    if (!(await passesBotCheck(data.botToken, "contact form"))) {
+      throw new Error("Please complete the security check and try again.");
+    }
     // Public form: no paid AI call and no email to the submitted address
     // (prevents spam/abuse). Only the team inbox is notified.
     const teamRaw = buildRfc2822({

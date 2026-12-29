@@ -70,7 +70,7 @@ function AdminUsers() {
     onError: (e: Error) => setMsg({ type: "err", text: e.message }),
   });
   const roleMut = useMutation({
-    mutationFn: (v: { user_id: string; role: "admin" | "member"; action: "add" | "remove" }) => roleFn({ data: v }),
+    mutationFn: (v: { user_id: string; role: "admin" | "team" | "student" }) => roleFn({ data: v }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "users"] }),
   });
   const banMut = useMutation({
@@ -187,7 +187,7 @@ function AdminUsers() {
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="flex flex-wrap justify-end gap-1.5">
-                        <button onClick={() => roleMut.mutate({ user_id: u.id, role: "admin", action: isAdmin ? "remove" : "add" })}
+                        <button onClick={() => roleMut.mutate({ user_id: u.id, role: isAdmin ? "student" : "admin" })}
                           title={isAdmin ? "Demote to member" : "Promote to admin"}
                           className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs hover:bg-foreground/5">
                           {isAdmin ? <ShieldOff className="h-3.5 w-3.5" /> : <Shield className="h-3.5 w-3.5" />}

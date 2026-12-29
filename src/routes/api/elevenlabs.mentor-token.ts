@@ -28,6 +28,12 @@ export const Route = createFileRoute("/api/elevenlabs/mentor-token")({
           return Response.json({ error: "Unauthorized" }, { status: 401 });
         }
 
+        const { withinLimit, logSecurityEvent } = await import("@/lib/security-log.server");
+        if (!(await withinLimit("mentorCallDaily", claimsData.claims.sub))) {
+          await logSecurityEvent({ kind: "rate_limited", severity: "warn", actorId: claimsData.claims.sub, detail: { tool: "video mentor", window: "day" } }, request);
+          return Response.json({ error: "You've reached today's limit of video mentor sessions. It resets within 24 hours." }, { status: 429 });
+        }
+
         const apiKey = process.env.ELEVENLABS_API_KEY;
         const agentId = process.env.ELEVENLABS_MENTOR_AGENT_ID;
         if (!apiKey) {

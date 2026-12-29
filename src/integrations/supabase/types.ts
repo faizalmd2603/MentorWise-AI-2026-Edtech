@@ -565,6 +565,25 @@ export type Database = {
         }
         Relationships: []
       }
+      rate_limits: {
+        Row: {
+          count: number
+          key: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          count?: number
+          key: string
+          window_start?: string
+        }
+        Update: {
+          count?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       resume_drafts: {
         Row: {
           assistant_messages: NonNullable<Json>
@@ -587,6 +606,56 @@ export type Database = {
           template_id?: string | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      security_alerts: {
+        Row: {
+          kind: string
+          last_sent_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          kind: string
+          last_sent_at?: string
+        }
+        Update: {
+          kind?: string
+          last_sent_at?: string
+        }
+        Relationships: []
+      }
+      security_events: {
+        Row: {
+          actor_email: string | null
+          actor_id: string | null
+          created_at: string
+          detail: NonNullable<Json>
+          id: number
+          ip_hash: string | null
+          kind: string
+          severity: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          detail?: NonNullable<Json>
+          id?: never
+          ip_hash?: string | null
+          kind: string
+          severity?: string
+        }
+        Update: {
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          detail?: NonNullable<Json>
+          id?: never
+          ip_hash?: string | null
+          kind?: string
+          severity?: string
         }
         Relationships: []
       }
@@ -702,6 +771,14 @@ export type Database = {
     }
     Functions: {
       api_usage_report: { Args: Record<PropertyKey, never>; Returns: Json }
+      claim_security_alert: {
+        Args: { p_cooldown_seconds: number; p_kind: string }
+        Returns: boolean
+      }
+      consume_rate: {
+        Args: { p_key: string; p_limit: number; p_window_seconds: number }
+        Returns: boolean
+      }
       consume_trial: {
         Args: { p_key: string; p_limit: number; p_site_limit: number }
         Returns: boolean
@@ -725,6 +802,19 @@ export type Database = {
         }
         Returns: boolean
       }
+      log_security_event: {
+        Args: {
+          p_actor: string
+          p_cap: number
+          p_detail: Json
+          p_email: string
+          p_ip_hash: string
+          p_kind: string
+          p_severity: string
+        }
+        Returns: number
+      }
+      mfa_ok: { Args: Record<PropertyKey, never>; Returns: boolean }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -742,9 +832,10 @@ export type Database = {
           read_ct: number
         }[]
       }
+      security_overview: { Args: { p_hours: number }; Returns: Json }
     }
     Enums: {
-      app_role: "admin" | "member"
+      app_role: "admin" | "member" | "team"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -872,7 +963,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "member"],
+      app_role: ["admin", "member", "team"],
     },
   },
 } as const

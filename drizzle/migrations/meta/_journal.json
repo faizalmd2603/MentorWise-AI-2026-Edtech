@@ -64,6 +64,20 @@
       "when": 1797791606393,
       "tag": "0008_suspended_admins_and_report_insert_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798573757543,
+      "tag": "0009_add_team_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798573840267,
+      "tag": "0010_mfa_roles_limits_security_log",
+      "breakpoints": true
     }
   ]
 }

@@ -26,5 +26,9 @@ export async function consumeTrial(): Promise<boolean> {
     console.error("Trial allowance check failed");
     return false;
   }
+  if (data !== true) {
+    const { logSecurityEvent } = await import("./security-log.server");
+    await logSecurityEvent({ kind: "rate_limited", severity: "info", detail: { tool: "free sample answer" } });
+  }
   return data === true;
 }

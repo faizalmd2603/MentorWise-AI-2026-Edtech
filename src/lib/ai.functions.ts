@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { enforceAiUsage } from "./security-log.server";
 import { z } from "zod";
 import { trackedApiFetch } from "./api-usage.server";
 
@@ -158,6 +159,7 @@ export const chatWithAgent = createServerFn({ method: "POST" })
     const agent = AGENTS.find((a) => a.id === data.agentId);
     if (!agent) throw new Error("Unknown agent.");
     const { supabase, userId } = context;
+    await enforceAiUsage(userId, "chatBurst", "chatDaily", "chat");
 
     const isHumaniser = agent.id === "humaniser";
     const lastUser = [...data.messages].reverse().find((m) => m.role === "user");
@@ -490,7 +492,8 @@ const ImageInput = z.object({
 export const generateImage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => ImageInput.parse(input))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await enforceAiUsage(context.userId, "imageBurst", "imageDaily", "image");
 
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("AI service is not configured.");
@@ -535,7 +538,12 @@ const AssistInput = z.object({
 export const resumeAssist = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => AssistInput.parse(input))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    try {
+      await enforceAiUsage(context.userId, "resumeBurst", "resumeDaily", "resume");
+    } catch (limit) {
+      return { text: "", error: limit instanceof Error ? limit.message : "Limit reached. Try again later." };
+    }
     const system = data.json
       ? "You extract resume data. Reply with ONLY a valid JSON object, no markdown fences, no commentary."
       : [

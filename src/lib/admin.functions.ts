@@ -1,12 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-import { assertCurrentAdmin } from "./admin-role.server";
+import { assertPermission, logAdminAction } from "./admin-role.server";
+import { alertNow, logSecurityEvent } from "./security-log.server";
 
 export const listUsers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertCurrentAdmin(context.supabase, context.userId);
+    await assertPermission(context, "users.manage");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: authList, error: authErr } = await supabaseAdmin.auth.admin.listUsers({
@@ -47,6 +48,7 @@ export const listUsers = createServerFn({ method: "GET" })
           institute: p?.institute ?? null,
           contact_number: p?.contact_number ?? null,
           roles: rolesByUser.get(u.id) ?? [],
+          two_step: (u.factors ?? []).some((f) => f.status === "verified"),
         };
       }),
     };
@@ -57,14 +59,14 @@ const INVITES_PER_DAY = 20;
 const InviteInput = z.object({
   email: z.string().email().max(254),
   full_name: z.string().min(1).max(120).optional(),
-  role: z.enum(["admin", "member"]).default("member"),
+  role: z.enum(["admin", "team", "member"]).default("member"),
 });
 
 export const inviteUser = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => InviteInput.parse(d))
   .handler(async ({ data, context }) => {
-    await assertCurrentAdmin(context.supabase, context.userId);
+    await assertPermission(context, "users.manage");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     // Bound outbound invitation emails: at most INVITES_PER_DAY across the app.
@@ -96,34 +98,60 @@ export const inviteUser = createServerFn({ method: "POST" })
         .from("user_roles")
         .upsert({ user_id: invite.user.id, role: data.role }, { onConflict: "user_id,role" });
     }
+    await logAdminAction(context, `invited as ${data.role}`, data.email);
+    if (data.role === "admin") await alertNow("role_changed", `${data.email} was invited as an admin.`);
     return { ok: true, user_id: invite.user?.id ?? null };
   });
 
 const RoleInput = z.object({
   user_id: z.string().uuid(),
-  role: z.enum(["admin", "member"]),
-  action: z.enum(["add", "remove"]),
+  role: z.enum(["admin", "team", "student"]),
 });
 
+/** Sets one account's role. Students keep only the base role; admin and team add theirs on top. */
 export const setUserRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => RoleInput.parse(d))
   .handler(async ({ data, context }) => {
-    await assertCurrentAdmin(context.supabase, context.userId);
+    await assertPermission(context, "users.manage");
+    if (data.user_id === context.userId) throw new Error("You cannot change your own role.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    if (data.action === "add") {
-      const { error } = await supabaseAdmin
-        .from("user_roles")
-        .upsert({ user_id: data.user_id, role: data.role }, { onConflict: "user_id,role" });
-      if (error) throw new Error(error.message);
-    } else {
-      const { error } = await supabaseAdmin
-        .from("user_roles")
-        .delete()
-        .eq("user_id", data.user_id)
-        .eq("role", data.role);
-      if (error) throw new Error(error.message);
+    const { error: baseErr } = await supabaseAdmin
+      .from("user_roles")
+      .upsert({ user_id: data.user_id, role: "member" }, { onConflict: "user_id,role" });
+    if (baseErr) throw new Error("Could not change the role. Try again.");
+    for (const staff of ["admin", "team"] as const) {
+      if (staff === data.role) {
+        const { error } = await supabaseAdmin
+          .from("user_roles")
+          .upsert({ user_id: data.user_id, role: staff }, { onConflict: "user_id,role" });
+        if (error) throw new Error("Could not change the role. Try again.");
+      } else {
+        const { error } = await supabaseAdmin.from("user_roles").delete().eq("user_id", data.user_id).eq("role", staff);
+        if (error) throw new Error("Could not change the role. Try again.");
+      }
     }
+    await logAdminAction(context, `role set to ${data.role}`, data.user_id);
+    if (data.role === "admin") await alertNow("role_changed", "An account was given the admin role.");
+    return { ok: true };
+  });
+
+/** Removes a person's authenticator so they can set it up again, e.g. after losing their phone. */
+export const resetUserTwoStep = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ user_id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertPermission(context, "users.manage");
+    if (data.user_id === context.userId) throw new Error("Manage your own two-step sign-in on the Account page.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: list, error } = await supabaseAdmin.auth.admin.mfa.listFactors({ userId: data.user_id });
+    if (error) throw new Error("Could not read this account's two-step sign-in.");
+    for (const factor of list?.factors ?? []) {
+      const { error: delErr } = await supabaseAdmin.auth.admin.mfa.deleteFactor({ userId: data.user_id, id: factor.id });
+      if (delErr) throw new Error("Could not reset two-step sign-in.");
+    }
+    await logAdminAction(context, "two-step sign-in reset", data.user_id);
+    await logSecurityEvent({ kind: "two_step_removed", severity: "high", actorId: context.userId, detail: { target: data.user_id, by: "admin" } });
     return { ok: true };
   });
 
@@ -136,13 +164,14 @@ export const banUser = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => BanInput.parse(d))
   .handler(async ({ data, context }) => {
-    await assertCurrentAdmin(context.supabase, context.userId);
+    await assertPermission(context, "users.manage");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const ban_duration = data.duration_hours === 0 ? "none" : `${data.duration_hours}h`;
     const { error } = await supabaseAdmin.auth.admin.updateUserById(data.user_id, {
       ban_duration,
     } as any);
     if (error) throw new Error(error.message);
+    await logAdminAction(context, data.duration_hours === 0 ? "suspension lifted" : "account suspended", data.user_id);
     return { ok: true };
   });
 
@@ -150,11 +179,12 @@ export const deleteUser = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ user_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    await assertCurrentAdmin(context.supabase, context.userId);
+    await assertPermission(context, "users.manage");
     if (data.user_id === context.userId) throw new Error("Cannot delete your own account here.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.user_id);
     if (error) throw new Error(error.message);
+    await logAdminAction(context, "account deleted", data.user_id);
     return { ok: true };
   });
 
@@ -182,7 +212,7 @@ export const submitReport = createServerFn({ method: "POST" })
 export const listReports = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertCurrentAdmin(context.supabase, context.userId);
+    await assertPermission(context, "reports.review");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: reports, error } = await supabaseAdmin
       .from("user_reports")
@@ -214,7 +244,7 @@ export const resolveReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => ResolveInput.parse(d))
   .handler(async ({ data, context }) => {
-    await assertCurrentAdmin(context.supabase, context.userId);
+    await assertPermission(context, "reports.review");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
       .from("user_reports")
@@ -225,5 +255,6 @@ export const resolveReport = createServerFn({ method: "POST" })
       })
       .eq("id", data.report_id);
     if (error) throw new Error(error.message);
+    await logAdminAction(context, `report marked ${data.status}`, data.report_id);
     return { ok: true };
   });

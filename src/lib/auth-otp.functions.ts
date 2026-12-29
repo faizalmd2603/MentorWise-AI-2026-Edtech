@@ -19,10 +19,18 @@ function hashChallenge(challenge: string): string {
 }
 
 export const requestEmailOtp = createServerFn({ method: "POST" })
-  .inputValidator((d: { email: string }) =>
-    z.object({ email: EmailSchema }).parse(d),
+  .inputValidator((d: { email: string; botToken?: string }) =>
+    z.object({ email: EmailSchema, botToken: z.string().max(4096).optional() }).parse(d),
   )
   .handler(async ({ data }) => {
+    const { logSecurityEvent, passesBotCheck, visitorHash, withinLimit } = await import("./security-log.server");
+    if (!(await withinLimit("codePerVisitor", (await visitorHash()) ?? "unknown"))) {
+      await logSecurityEvent({ kind: "signin_blocked", severity: "warn", actorEmail: data.email, detail: { via: "email code" } });
+      throw new Error("Too many codes requested. Please try again in an hour.");
+    }
+    if (!(await passesBotCheck(data.botToken, "email code"))) {
+      throw new Error("Please complete the security check and try again.");
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { sendGmail, otpEmailTemplate } = await import("./gmail.server");
 
@@ -104,6 +112,8 @@ export const verifyEmailOtp = createServerFn({ method: "POST" })
         .from("email_otps")
         .update({ attempts: row.attempts + 1 })
         .eq("id", row.id);
+      const { logSecurityEvent } = await import("./security-log.server");
+      await logSecurityEvent({ kind: "signin_failed", severity: "warn", actorEmail: data.email, detail: { via: "email code" } });
       throw new Error("Incorrect code.");
     }
 

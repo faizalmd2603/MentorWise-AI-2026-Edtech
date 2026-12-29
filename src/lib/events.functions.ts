@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { assertPermission, logAdminAction } from "./admin-role.server";
 
 const MeetUrl = z
   .string()
@@ -22,11 +23,7 @@ export const createEvent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => CreateEvent.parse(d))
   .handler(async ({ data, context }) => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!isAdmin) throw new Error("Forbidden");
+    await assertPermission(context, "events.host");
 
     const { data: prof } = await context.supabase
       .from("profiles")
@@ -54,6 +51,7 @@ export const createEvent = createServerFn({ method: "POST" })
       .select()
       .single();
     if (error) throw new Error(error.message);
+    await logAdminAction(context, "event created", data.title);
     return { event };
   });
 
@@ -66,12 +64,13 @@ export const setEventStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => StatusInput.parse(d))
   .handler(async ({ data, context }) => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!isAdmin) throw new Error("Forbidden");
+    const role = await assertPermission(context, "events.host");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Team members manage only the events they host; admins manage all.
+    if (role !== "admin") {
+      const { data: own } = await supabaseAdmin.from("live_events").select("host_id").eq("id", data.event_id).maybeSingle();
+      if (!own || own.host_id !== context.userId) throw new Error("Forbidden: you can only manage events you host.");
+    }
     const { error } = await supabaseAdmin
       .from("live_events")
       .update({ status: data.status })
@@ -84,14 +83,16 @@ export const deleteEvent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ event_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!isAdmin) throw new Error("Forbidden");
+    const role = await assertPermission(context, "events.host");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Team members manage only the events they host; admins manage all.
+    if (role !== "admin") {
+      const { data: own } = await supabaseAdmin.from("live_events").select("host_id").eq("id", data.event_id).maybeSingle();
+      if (!own || own.host_id !== context.userId) throw new Error("Forbidden: you can only manage events you host.");
+    }
     const { error } = await supabaseAdmin.from("live_events").delete().eq("id", data.event_id);
     if (error) throw new Error(error.message);
+    await logAdminAction(context, "event deleted", data.event_id);
     return { ok: true };
   });
 
@@ -126,7 +127,12 @@ export const getMeetingLink = createServerFn({ method: "POST" })
       _user_id: context.userId,
       _role: "admin",
     });
-    const isHost = (event as { host_id: string }).host_id === context.userId || !!isAdmin;
+    const { data: isTeam } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "team",
+    });
+    const hosts = (event as { host_id: string }).host_id === context.userId && (!!isAdmin || !!isTeam);
+    const isHost = hosts || !!isAdmin;
     const status = (event as { status: string }).status;
     // Attendees only receive the link while the session is live; hosts/admins always.
     const canSeeLink = isHost || status === "live";
