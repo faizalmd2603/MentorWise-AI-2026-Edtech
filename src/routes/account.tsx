@@ -1,4 +1,6 @@
 import { GoogleButton } from "@/components/GoogleButton";
+import { BotCheck } from "@/components/BotCheck";
+import { beginSignIn, beginSignUp, noteSignInFailure } from "@/lib/security.functions";
 import { signInErrorMessage } from "@/lib/after-signin";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -54,6 +56,9 @@ function AccountPage() {
 /* ------------------------- Signed-out: Auth panel ------------------------- */
 
 function AuthPanel() {
+  const startSignIn = useServerFn(beginSignIn);
+  const startSignUp = useServerFn(beginSignUp);
+  const reportSignInFailure = useServerFn(noteSignInFailure);
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -61,24 +66,42 @@ function AuthPanel() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [botToken, setBotToken] = useState<string | null>(null);
+  const [botRequired, setBotRequired] = useState(true);
+  const [botReset, setBotReset] = useState(0);
+  const botCheck = (
+    <BotCheck
+      key={botReset}
+      onToken={setBotToken}
+      onStatus={(status) => setBotRequired(status === "required")}
+    />
+  );
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true); setError(null); setInfo(null);
     try {
+      const cleanEmail = email.trim().toLowerCase();
       if (mode === "signin") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        const gate = await startSignIn({ data: { email: cleanEmail, ...(botToken ? { botToken } : {}) } });
+        if (!gate.ok) throw new Error(gate.error);
+        const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+        if (error) {
+          await reportSignInFailure({ data: { email: cleanEmail } }).catch(() => undefined);
+          throw error;
+        }
       } else {
+        const gate = await startSignUp({ data: { email: cleanEmail, ...(botToken ? { botToken } : {}) } });
+        if (!gate.ok) throw new Error(gate.error);
         const { data, error } = await supabase.auth.signUp({
-          email, password,
+          email: cleanEmail, password,
           options: { data: { full_name: fullName }, emailRedirectTo: `${window.location.origin}/auth/confirm` },
         });
         if (error) {
           if (/already regist|already exists|User already/i.test(error.message)) {
             await supabase.auth.resend({
               type: "signup",
-              email,
+              email: cleanEmail,
               options: { emailRedirectTo: `${window.location.origin}/auth/confirm` },
             });
             setInfo("This email is already registered. We sent a fresh verification link — open it on this device, then sign in.");
@@ -92,7 +115,11 @@ function AuthPanel() {
       }
     } catch (e: any) {
       setError(signInErrorMessage(e, "Something went wrong. Please try again."));
-    } finally { setLoading(false); }
+    } finally {
+      setLoading(false);
+      setBotToken(null);
+      setBotReset((n) => n + 1);
+    }
   }
 
   return (
@@ -134,10 +161,11 @@ function AuthPanel() {
           )}
           <Field icon={<Mail className="h-4 w-4" />} label="Email" type="email" value={email} onChange={setEmail} required />
           <Field icon={<Lock className="h-4 w-4" />} label="Password" type="password" value={password} onChange={setPassword} required minLength={8} />
+          {botCheck}
           {error && <p className="text-sm text-destructive">{error}</p>}
           {info && <p className="text-sm text-primary">{info}</p>}
           <button
-            disabled={loading}
+            disabled={loading || (botRequired && !botToken)}
             className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition hover:brightness-110 disabled:opacity-60"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}

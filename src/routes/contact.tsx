@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { SiteLayout } from "@/components/SiteLayout";
+import { BotCheck } from "@/components/BotCheck";
 import { NextSteps } from "@/components/NextSteps";
 import { submitContactForm } from "@/lib/contact.functions";
 import { useState } from "react";
@@ -30,13 +31,16 @@ function Contact() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [aiResolved, setAiResolved] = useState(false);
+  const [botToken, setBotToken] = useState<string | null>(null);
+  const [botRequired, setBotRequired] = useState(true);
+  const [botReset, setBotReset] = useState(0);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
     setStatus("loading");
     try {
-      const res = await submit({ data: form });
+      const res = await submit({ data: { ...form, ...(botToken ? { botToken } : {}) } });
       setAiResolved(res.aiResolved);
       setStatus("success");
       setForm({ fullName: "", email: "", occupation: "", query: "" });
@@ -45,6 +49,9 @@ function Contact() {
       const msg = e instanceof Error ? e.message : "Something went wrong. Please try again.";
       setErrorMsg(msg);
       setStatus("error");
+    } finally {
+      setBotToken(null);
+      setBotReset((n) => n + 1);
     }
   }
 
@@ -124,10 +131,15 @@ function Contact() {
                     placeholder="Write anything — questions, partnership ideas, internship help, feedback…"
                   />
                 </div>
+                <BotCheck
+                  key={botReset}
+                  onToken={setBotToken}
+                  onStatus={(status) => setBotRequired(status === "required")}
+                />
                 {errorMsg && <div className="text-sm text-destructive">{errorMsg}</div>}
                 <button
                   type="submit"
-                  disabled={status === "loading"}
+                  disabled={status === "loading" || (botRequired && !botToken)}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyber px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60 hover:brightness-110 transition glow-cyan"
                 >
                   {status === "loading" ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending…</> : "Send query"}

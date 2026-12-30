@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { requestEmailOtp, verifyEmailOtp } from "@/lib/auth-otp.functions";
 import { useAuthReady } from "@/hooks/use-auth-ready";
 import { GoogleButton } from "@/components/GoogleButton";
+import { BotCheck } from "@/components/BotCheck";
+import { beginSignIn, beginSignUp, noteSignInFailure } from "@/lib/security.functions";
 import { signInErrorMessage } from "@/lib/after-signin";
 import { Mail, ShieldCheck, Loader2, Lock, UserPlus, LogIn } from "lucide-react";
 
@@ -37,6 +39,9 @@ function AuthPage() {
   const navigate = useNavigate();
   const requestOtp = useServerFn(requestEmailOtp);
   const verifyOtp = useServerFn(verifyEmailOtp);
+  const startSignIn = useServerFn(beginSignIn);
+  const startSignUp = useServerFn(beginSignUp);
+  const reportSignInFailure = useServerFn(noteSignInFailure);
   const auth = useAuthReady();
 
   const [mode, setMode] = useState<Mode>("signin");
@@ -59,6 +64,16 @@ function AuthPage() {
   const [otpStep, setOtpStep] = useState<"email" | "code">("email");
   const [otp, setOtp] = useState("");
   const [otpChallenge, setOtpChallenge] = useState("");
+  const [botToken, setBotToken] = useState<string | null>(null);
+  const [botRequired, setBotRequired] = useState(true);
+  const [botReset, setBotReset] = useState(0);
+  const botCheck = (
+    <BotCheck
+      key={botReset}
+      onToken={setBotToken}
+      onStatus={(status) => setBotRequired(status === "required")}
+    />
+  );
 
   useEffect(() => {
     if (auth.isReady && auth.user) navigate({ to: "/account", replace: true });
@@ -74,16 +89,24 @@ function AuthPage() {
     reset();
     setLoading(true);
     try {
+      const cleanEmail = email.trim().toLowerCase();
+      const gate = await startSignIn({ data: { email: cleanEmail, ...(botToken ? { botToken } : {}) } });
+      if (!gate.ok) throw new Error(gate.error);
       const { error: err } = await supabase.auth.signInWithPassword({
-        email: email.trim().toLowerCase(),
+        email: cleanEmail,
         password,
       });
-      if (err) throw new Error(err.message);
+      if (err) {
+        await reportSignInFailure({ data: { email: cleanEmail } }).catch(() => undefined);
+        throw new Error(err.message);
+      }
       navigate({ to: "/account" });
     } catch (err) {
       setError(signInErrorMessage(err, "Could not sign in."));
     } finally {
       setLoading(false);
+      setBotToken(null);
+      setBotReset((n) => n + 1);
     }
   }
 
@@ -106,6 +129,8 @@ function AuthPage() {
     setLoading(true);
     try {
       const cleanEmail = email.trim().toLowerCase();
+      const gate = await startSignUp({ data: { email: cleanEmail, ...(botToken ? { botToken } : {}) } });
+      if (!gate.ok) throw new Error(gate.error);
       const { data, error: err } = await supabase.auth.signUp({
         email: cleanEmail,
         password,
@@ -145,6 +170,8 @@ function AuthPage() {
       setError(signInErrorMessage(err, "Could not sign up."));
     } finally {
       setLoading(false);
+      setBotToken(null);
+      setBotReset((n) => n + 1);
     }
   }
 
@@ -153,7 +180,7 @@ function AuthPage() {
     reset();
     setLoading(true);
     try {
-      const sent = await requestOtp({ data: { email: email.trim().toLowerCase() } });
+      const sent = await requestOtp({ data: { email: email.trim().toLowerCase(), ...(botToken ? { botToken } : {}) } });
       setOtpChallenge(sent.challenge);
       setOtpStep("code");
       setInfo("We emailed you a 6-digit code. It expires in 10 minutes.");
@@ -161,6 +188,8 @@ function AuthPage() {
       setError(signInErrorMessage(err, "Could not send code."));
     } finally {
       setLoading(false);
+      setBotToken(null);
+      setBotReset((n) => n + 1);
     }
   }
 
@@ -182,6 +211,8 @@ function AuthPage() {
       setError(signInErrorMessage(err, "Could not verify code."));
     } finally {
       setLoading(false);
+      setBotToken(null);
+      setBotReset((n) => n + 1);
     }
   }
 
@@ -261,7 +292,8 @@ function AuthPage() {
                 <label className="mb-1 block text-sm font-medium text-foreground">Password</label>
                 <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} placeholder="Your password" />
               </div>
-              <button type="submit" disabled={loading || !email || !password} className={btnCls}>
+              {botCheck}
+              <button type="submit" disabled={loading || !email || !password || (botRequired && !botToken)} className={btnCls}>
                 {loading && <Loader2 className="h-4 w-4 animate-spin" />}
                 <Lock className="h-4 w-4" /> Sign in
               </button>
@@ -308,7 +340,8 @@ function AuthPage() {
                 <label className="mb-1 block text-sm font-medium text-foreground">Confirm password</label>
                 <input required type="password" autoComplete="new-password" minLength={8} value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} className={inputCls} placeholder="Re-enter password" />
               </div>
-              <button type="submit" disabled={loading} className={btnCls}>
+              {botCheck}
+              <button type="submit" disabled={loading || (botRequired && !botToken)} className={btnCls}>
                 {loading && <Loader2 className="h-4 w-4 animate-spin" />}
                 <UserPlus className="h-4 w-4" /> Create account
               </button>
@@ -324,7 +357,8 @@ function AuthPage() {
                 <label className="mb-1 block text-sm font-medium text-foreground">Email</label>
                 <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} placeholder="you@example.com" />
               </div>
-              <button type="submit" disabled={loading || !email} className={btnCls}>
+              {botCheck}
+              <button type="submit" disabled={loading || !email || (botRequired && !botToken)} className={btnCls}>
                 {loading && <Loader2 className="h-4 w-4 animate-spin" />} Send code
               </button>
               <button type="button" onClick={() => { setMode("signin"); reset(); }} className="w-full text-xs text-muted-foreground underline-offset-4 hover:underline">
