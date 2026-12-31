@@ -27,12 +27,14 @@ Scope notes: the centrepiece is on the next homepage section rather than crowded
 - [x] Free "Stay safe online" page with job offer, link and password checkers and a password generator; linked from Free tools, footer and sitemap; checked on desktop and phone sizes
 - [x] Security review: access rules for resumes, chats and profiles confirmed owner-only; leaked-password check switched on for sign-up; unused font origins removed from the browser policy; two vulnerable packages updated; quick and deep scans report no findings
 - [ ] One package warning (domutils, used only to build our own emails) has no compatible fixed version yet
-- [ ] Per-account limits on signed-in AI tools are not built: the backend has no standard limiter; needs the owner's go-ahead for a custom one
+- [x] Custom per-account limits added to signed-in AI tools with the owner's approval (see security features below)
 
 ## Security features (authenticator step, roles, request protection, security log)
 - [x] Database: Team role, role rules on announcements, reports, events and images; two-step rule on saved chats, resumes, profiles and staff powers; private security log, alert and limit counters; role changes recorded automatically
-- [x] Server: permission checks per role on every admin action, admin actions logged, suspicious-request screening, sign-in/sign-up/email-code limits, per-account caps on chat, resume help, images and video mentor, spike email alerts, bot-check verification (inactive until keys are added)
-- [ ] Screens not built (credits ran out): authenticator set-up and code prompt, bot-check widget and sign-in limit calls on the sign-in forms, admin security dashboard, Team option and two-step reset in Users, role-based admin page guards (still use the old email list)
+- [x] Server: permission checks per role on every admin action, admin actions logged, suspicious-request screening, sign-in/sign-up/email-code limits, per-account caps on chat, resume help, images and video mentor, spike email alerts, bot-check verification (keys now configured)
+- [ ] Screens not built (credits ran out): authenticator set-up and code prompt, admin security dashboard, Team option and two-step reset in Users, role-based admin page guards (still use the old email list)
 - [ ] Not enforced until the screens exist: staff are not yet forced to set up an authenticator before admin actions work — currently admin actions REQUIRE a two-step session, so admin tools are unusable after publishing until the set-up screen ships
-- [ ] Bot check needs TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY (free Cloudflare Turnstile keys; no DNS change)
+- [x] Turnstile keys saved securely; shared widget and attempt gates wired on both email sign-in/sign-up screens, email-code requests and contact form; token expiry and invalid-token rejection browser-tested; no DNS changes
+- [ ] Real Turnstile challenge success needs a supported hostname and human browser; automated localhost challenge was rejected. Rotate the secret exposed in chat and replace it through Project Settings → Secrets.
+- [x] All 44 existing and bot-check tests passed; build clean. Broader security screens remain unfinished; do not publish before authenticator setup is available.
 - [ ] Tests for roles, limits and request screening; browser checks; independent review
