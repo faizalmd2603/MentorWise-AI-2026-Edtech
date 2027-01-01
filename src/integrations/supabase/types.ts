@@ -770,6 +770,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      account_active: { Args: Record<PropertyKey, never>; Returns: boolean }
       api_usage_report: { Args: Record<PropertyKey, never>; Returns: Json }
       claim_security_alert: {
         Args: { p_cooldown_seconds: number; p_kind: string }

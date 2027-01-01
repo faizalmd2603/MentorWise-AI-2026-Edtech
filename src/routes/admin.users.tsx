@@ -56,15 +56,15 @@ function AdminUsers() {
 
   const list = useQuery({ queryKey: ["admin", "users"], queryFn: () => listFn(), enabled: ready });
 
-  const [invite, setInvite] = useState({ email: "", full_name: "", role: "member" as "admin" | "member" });
+  const [invite, setInvite] = useState({ email: "", full_name: "" });
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [q, setQ] = useState("");
 
   const inviteMut = useMutation({
     mutationFn: () => inviteFn({ data: invite }),
     onSuccess: () => {
-      setMsg({ type: "ok", text: `Invitation email sent to ${invite.email}.` });
-      setInvite({ email: "", full_name: "", role: "member" });
+      setMsg({ type: "ok", text: `Invitation email sent to ${invite.email}. They join as a student; give a staff role here after they sign in.` });
+      setInvite({ email: "", full_name: "" });
       qc.invalidateQueries({ queryKey: ["admin", "users"] });
     },
     onError: (e: Error) => setMsg({ type: "err", text: e.message }),
@@ -118,7 +118,7 @@ function AdminUsers() {
 
         <form
           onSubmit={(e) => { e.preventDefault(); setMsg(null); inviteMut.mutate(); }}
-          className="mb-6 grid gap-3 rounded-2xl border border-border bg-card p-5 sm:grid-cols-[1fr_1fr_140px_auto]"
+          className="mb-6 grid gap-3 rounded-2xl border border-border bg-card p-5 sm:grid-cols-[1fr_1fr_auto]"
         >
           <input required type="email" placeholder="email@example.com" value={invite.email}
             onChange={(e) => setInvite({ ...invite, email: e.target.value })}
@@ -126,12 +126,6 @@ function AdminUsers() {
           <input placeholder="Full name (optional)" value={invite.full_name}
             onChange={(e) => setInvite({ ...invite, full_name: e.target.value })}
             className="rounded-lg border border-input bg-background px-3 py-2 text-sm" />
-          <select value={invite.role}
-            onChange={(e) => setInvite({ ...invite, role: e.target.value as "admin" | "member" })}
-            className="rounded-lg border border-input bg-background px-3 py-2 text-sm">
-            <option value="member">Member</option>
-            <option value="admin">Admin</option>
-          </select>
           <button disabled={inviteMut.isPending || !invite.email}
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">
             {inviteMut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />} Invite

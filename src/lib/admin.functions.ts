@@ -59,7 +59,6 @@ const INVITES_PER_DAY = 20;
 const InviteInput = z.object({
   email: z.string().email().max(254),
   full_name: z.string().min(1).max(120).optional(),
-  role: z.enum(["admin", "team", "member"]).default("member"),
 });
 
 export const inviteUser = createServerFn({ method: "POST" })
@@ -93,13 +92,10 @@ export const inviteUser = createServerFn({ method: "POST" })
     );
     if (error) throw new Error(error.message);
 
-    if (invite.user) {
-      await supabaseAdmin
-        .from("user_roles")
-        .upsert({ user_id: invite.user.id, role: data.role }, { onConflict: "user_id,role" });
-    }
-    await logAdminAction(context, `invited as ${data.role}`, data.email);
-    if (data.role === "admin") await alertNow("role_changed", `${data.email} was invited as an admin.`);
+    // Invitations only ever create a student account. A staff role is given
+    // afterwards in Users, once the person has joined, so no staff access
+    // exists for an address that has not accepted yet.
+    await logAdminAction(context, "invited", data.email);
     return { ok: true, user_id: invite.user?.id ?? null };
   });
 
@@ -116,6 +112,13 @@ export const setUserRole = createServerFn({ method: "POST" })
     await assertPermission(context, "users.manage");
     if (data.user_id === context.userId) throw new Error("You cannot change your own role.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (data.role !== "student") {
+      const { data: target, error: targetErr } = await supabaseAdmin.auth.admin.getUserById(data.user_id);
+      if (targetErr || !target.user) throw new Error("Account not found.");
+      if (!target.user.last_sign_in_at) {
+        throw new Error("This person has not signed in yet. Give a staff role after they accept their invitation.");
+      }
+    }
     const { error: baseErr } = await supabaseAdmin
       .from("user_roles")
       .upsert({ user_id: data.user_id, role: "member" }, { onConflict: "user_id,role" });

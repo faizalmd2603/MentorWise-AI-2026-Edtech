@@ -183,7 +183,7 @@ function AuthPage() {
       const sent = await requestOtp({ data: { email: email.trim().toLowerCase(), ...(botToken ? { botToken } : {}) } });
       setOtpChallenge(sent.challenge);
       setOtpStep("code");
-      setInfo("We emailed you a 6-digit code. It expires in 10 minutes.");
+      setInfo("We emailed you a 6-digit code. It expires in 10 minutes. If it doesn't arrive, wait a few minutes before asking again.");
     } catch (err) {
       setError(signInErrorMessage(err, "Could not send code."));
     } finally {

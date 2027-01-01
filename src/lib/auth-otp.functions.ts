@@ -42,7 +42,10 @@ export const requestEmailOtp = createServerFn({ method: "POST" })
       .eq("email", data.email)
       .gte("created_at", fiveMinAgo);
     if ((count ?? 0) >= 3) {
-      throw new Error("Too many codes requested. Please wait a few minutes.");
+      // Answer exactly as for a sent code, so the reply never reveals whether
+      // this address has had codes requested recently. No email goes out and
+      // the returned secret matches no stored code.
+      return { ok: true, challenge: randomBytes(32).toString("hex") };
     }
 
     const otp = String(randomInt(0, 1_000_000)).padStart(6, "0");
